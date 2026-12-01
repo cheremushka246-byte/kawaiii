@@ -1,4 +1,3 @@
-import random
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -30,7 +29,6 @@ def init_state():
     st.session_state.max_hp = 100
     st.session_state.atk = 14
     st.session_state.inventory = ["Ржавый меч"]
-    st.session_state.potion_used = False
     st.session_state.victory_screen = False
 
 
@@ -59,7 +57,7 @@ if st.session_state.victory_screen:
         Тёмный Страж повержен, клетка распахнулась, и твой друг наконец на свободе!
 
         Он крепко жмёт тебе руку и протягивает перевязанный золотой лентой свёрток:
-        *«Я знал, что ты пройдёшь все испытания. Этот подарок хранился для тебя с самого начала пути!»*
+        *«Я знал, что ты дойдёшь. Этот подарок хранился для тебя с самого начала пути!»*
 
         **🎁 ФИНАЛЬНЫЙ ПОДАРОК: АМУЛЕТ ВЕЧНОЙ ДРУЖБЫ И КЛИНОК РАССВЕТА**
         """
@@ -289,12 +287,31 @@ game_html = f"""
         o: "#eb7852",
         O: "#ffb55e",
         y: "#ffcd75",
+        Y: "#d99b38",
         r: "#c43648",
         R: "#8f2232",
         m: "#833696",
         M: "#c26ee0",
         b2: "#41a6f6",
-        n: "#382820"
+        n: "#382820",
+        // Цвета главного героя
+        hb: "#e3c598",     // светло-русые волосы и борода
+        hbd: "#b59367",    // тень волос / бороды
+        sk: "#f2c69b",     // кожа лица и рук
+        skd: "#c9966b",    // тень лица
+        gl: "#9be7ff",     // блик в линзах очков
+        glf: "#241916",    // оправа очков
+        ear: "#11131a",    // чёрный наушник
+        sj: "#565c6e",     // тёмно-серый пиджак
+        sjd: "#383d4b",    // складки / тень костюма
+        sjl: "#767e94",    // тонкая полоска на костюме
+        tie: "#171a24",    // тёмный галстук
+        // Цвета друга
+        fb: "#5e432c",     // тёмно-русые волосы друга
+        fbd: "#3d2a1b",    // тень волос / бровь друга
+        fc: "#1b1e2b",     // тёмный воротник и куртка друга
+        fcd: "#2c3145",    // объём/блик на воротнике друга
+        gift: "#ff5c77"    // ленточка финального подарка
       }};
 
       const LOCS = {{
@@ -307,7 +324,8 @@ game_html = f"""
         return {{
           loc: "forest",
           px: 14,
-          py: 54,
+          py: 52,
+          facing: "right",
           hp: 100,
           maxHp: 100,
           atk: 14,
@@ -472,22 +490,22 @@ game_html = f"""
           return "[E / Space] Начать приключение заново";
         }}
         if (state.friendRescued) {{
-          return "Друг спасён! Финальный подарок получен!";
+          return "🎁 Друг рядом! Подарок вручён: Амулет Дружбы и Клинок Рассвета!";
         }}
 
         const {{ loc, px, py }} = state;
         if (loc === "forest") {{
-          if (!state.chestOpened && dist(px, py, 52, 44) <= 20) {{
+          if (!state.chestOpened && dist(px, py, 52, 44) <= 22) {{
             return "[E / Space] Открыть сундук (+35 HP, +3 ATK)";
           }}
-          if (!state.goblinDefeated && dist(px, py, 127, 56) <= 22) {{
+          if (!state.goblinDefeated && dist(px, py, 127, 54) <= 24) {{
             return `[E / Space] Ударить Гоблина (HP: ${{state.goblinHp}}/${{state.goblinMaxHp}})`;
           }}
           if (state.goblinDefeated && px >= 156) {{
             return "Иди правее в фиолетовый портал — переход на Мост Забвения";
           }}
         }} else if (loc === "bridge") {{
-          if (!state.riddleSolved && dist(px, py, 93, 49) <= 24) {{
+          if (!state.riddleSolved && dist(px, py, 93, 48) <= 25) {{
             if (state.riddleStep === 0) return "[E / Space] Выслушать загадку Рунического Голема";
             return "[E / Space] Ответить: «Число 6 (перевёрнутое — 9)»";
           }}
@@ -495,10 +513,10 @@ game_html = f"""
             return "Иди правее в фиолетовый портал — переход в Зал Цитадели";
           }}
         }} else if (loc === "citadel") {{
-          if (!state.bossDefeated && dist(px, py, 123, 54) <= 24) {{
+          if (!state.bossDefeated && dist(px, py, 123, 52) <= 25) {{
             return `[E / Space] Ударить Тёмного Стража (HP: ${{state.bossHp}}/${{state.bossMaxHp}})`;
           }}
-          if (state.bossDefeated && !state.friendRescued && dist(px, py, 148, 38) <= 26) {{
+          if (state.bossDefeated && !state.friendRescued && dist(px, py, 148, 36) <= 28) {{
             return "[E / Space] Освободить друга и получить подарок!";
           }}
         }}
@@ -513,13 +531,13 @@ game_html = f"""
           return;
         }}
         if (state.friendRescued) {{
-          setLog("🎁 Ты уже спас друга и получил Амулет Вечной Дружбы и Клинок Рассвета!");
+          setLog("🎁 Друг стоит рядом и улыбается: «Путь пройден, а подарок уже твой!»");
           return;
         }}
 
         const {{ loc, px, py }} = state;
         if (loc === "forest") {{
-          if (!state.chestOpened && dist(px, py, 52, 44) <= 20) {{
+          if (!state.chestOpened && dist(px, py, 52, 44) <= 22) {{
             state.chestOpened = true;
             state.hp = Math.min(state.maxHp, state.hp + 35);
             state.atk += 3;
@@ -527,13 +545,13 @@ game_html = f"""
             setLog("Сундук открыт! Восстановлено +35 HP и получено +3 ATK. Впереди ждёт Гоблин-стражник!");
             return;
           }}
-          if (!state.goblinDefeated && dist(px, py, 127, 56) <= 22) {{
+          if (!state.goblinDefeated && dist(px, py, 127, 54) <= 24) {{
             attackEnemy("Гоблин-стражник", "goblinHp", "goblinMaxHp", "goblinAtk", "goblinDefeated");
             return;
           }}
           setLog("Подойди ближе к сундуку (слева сверху) или к Гоблину (справа на тропе) и нажми E / Space.");
         }} else if (loc === "bridge") {{
-          if (!state.riddleSolved && dist(px, py, 93, 49) <= 24) {{
+          if (!state.riddleSolved && dist(px, py, 93, 48) <= 25) {{
             if (state.riddleStep === 0) {{
               state.riddleStep = 1;
               setLog("Голем: «Что становится больше, если его перевернуть вверх ногами?» Нажми E / Space для ответа.");
@@ -547,13 +565,13 @@ game_html = f"""
           }}
           setLog("Подойди ближе к Руническому Голему на мосту.");
         }} else if (loc === "citadel") {{
-          if (!state.bossDefeated && dist(px, py, 123, 54) <= 24) {{
+          if (!state.bossDefeated && dist(px, py, 123, 52) <= 25) {{
             attackEnemy("Тёмный Страж", "bossHp", "bossMaxHp", "bossAtk", "bossDefeated");
             return;
           }}
-          if (state.bossDefeated && !state.friendRescued && dist(px, py, 148, 38) <= 26) {{
+          if (state.bossDefeated && !state.friendRescued && dist(px, py, 148, 36) <= 28) {{
             state.friendRescued = true;
-            setLog("🎉 Друг спасён! Он дарит тебе Амулет Вечной Дружбы и Клинок Рассвета!");
+            setLog("🎉 Друг освобождён! Он выходит из клетки и дарит тебе свёрток с подарком!");
             return;
           }}
           setLog("Подойди к Тёмному Стражу или к клетке справа, чтобы освободить друга.");
@@ -625,7 +643,7 @@ game_html = f"""
       }}
 
       function canWalk(grid, nx, ny) {{
-        for (let oy = 5; oy <= 11; oy++) {{
+        for (let oy = 7; oy <= 14; oy++) {{
           for (let ox = 2; ox <= 9; ox++) {{
             const gx = Math.floor(nx + ox);
             const gy = Math.floor(ny + oy);
@@ -651,7 +669,7 @@ game_html = f"""
           }}
           state.loc = info.next;
           state.px = 14;
-          state.py = 54;
+          state.py = 52;
           setLog("Портал перенёс тебя в локацию: «" + LOCS[state.loc].title + "»!");
         }}
       }}
@@ -677,6 +695,83 @@ game_html = f"""
         const fill = Math.max(1, Math.round((hp / maxHp) * (w - 2)));
         rect(gx, gy - 4, w, 3, "k");
         rect(gx + 1, gy - 3, fill, 1, "r");
+      }}
+
+      // Детализированный спрайт главного героя (12x16):
+      // светлые короткие волосы, круглые очки, чёрный наушник, бородка, серый пиджак в полоску, рубашка и галстук
+      function drawMainHero(t) {{
+        if (state.gameOver) return;
+        const step = state.isMoving ? (Math.floor(t * 11) % 2) : 0;
+        const idle = !state.isMoving && (Math.floor(t * 2.4) % 2 === 0) ? 1 : 0;
+
+        const lLeg = step === 0 ? "sjd" : "k";
+        const rLeg = step === 1 ? "sjd" : "k";
+        const lShoe = step === 1 ? "k" : "n";
+        const rShoe = step === 0 ? "k" : "n";
+        const jacketColor = state.hitFlash > 0 ? "r" : "sj";
+        const stripeColor = state.hitFlash > 0 ? "R" : "sjl";
+
+        const gx = Math.round(state.px);
+        const gy = Math.round(state.py) + idle;
+
+        // Тень под героем
+        rect(gx + 1, Math.round(state.py) + 14, 10, 2, "sh");
+
+        const rows = [
+          ["...", "hb", "hb", "hb", "hb", "hb", "hb", "hbd", "..."],
+          ["..", "hb", "sk", "sk", "sk", "sk", "sk", "hbd", ".."],
+          ["..", "ear", "glf", "gl", "glf", "sk", "glf", "gl", "glf"],
+          ["..", "sk", "skd", "sk", "sk", "sk", "sk", "sk", ".."],
+          ["..", "sk", "hb", "hb", "hb", "hb", "sk", "skd", ".."],
+          ["..", "..", "hbd", "hb", "hb", "hbd", "..", "..", ".."],
+          ["..", "c", "c", "tie", "tie", "c", "c", "..", ".."],
+          [jacketColor, jacketColor, stripeColor, tie, tie, stripeColor, jacketColor, jacketColor, ".."],
+          [jacketColor, stripeColor, jacketColor, "c", "c", jacketColor, stripeColor, jacketColor, ".."],
+          ["sk", jacketColor, jacketColor, stripeColor, stripeColor, jacketColor, jacketColor, "sk", ".."],
+          ["..", sjd, jacketColor, jacketColor, jacketColor, jacketColor, sjd, "..", ".."],
+          ["..", "..", sjd, sjd, sjd, sjd, "..", "..", ".."],
+          ["..", "..", lLeg, ".", ".", rLeg, "..", "..", ".."],
+          ["..", "..", lShoe, ".", ".", rShoe, "..", "..", ".."]
+        ];
+
+        for (let dy = 0; dy < rows.length; dy++) {{
+          for (let dx = 0; dx < rows[dy].length; dx++) {{
+            const code = rows[dy][dx];
+            if (code !== ".") {{
+              rect(gx + dx + 1, gy + dy, 1, 1, code);
+            }}
+          }}
+        }}
+      }}
+
+      // Детализированный спрайт друга (12x15):
+      // тёмно-русые волосы с чёлкой, надрез на правой брови, высокий тёмный воротник и куртка
+      function drawFriend(gx, gy, bob = 0, withGift = false) {{
+        const y = Math.round(gy) + bob;
+        rect(gx + 1, Math.round(gy) + 13, 10, 2, state.loc === "citadel" ? "k" : "sh");
+
+        const friendMatrix = [
+          "...fbffb....",
+          "..fbfbfb....",
+          "..fbffbfb...",
+          "..sksksk....",
+          "..fbd.sk....",
+          "..sksksk....",
+          "..skskd.....",
+          ".fcd.fcd.fcd",
+          ".fc.fc.fc.fc",
+          "fcd.fc.fc.fcd",
+          ".fc.fc.fc.fc",
+          "..t....t....",
+          "..T....T...."
+        ];
+        drawSprite(friendMatrix, gx, y, 0);
+
+        // Свёрток с подарком в руках после спасения
+        if (withGift) {{
+          rect(gx + 9, y + 8, 4, 4, "y");
+          rect(gx + 10, y + 8, 2, 4, "gift");
+        }}
       }}
 
       function drawScene(t) {{
@@ -871,26 +966,24 @@ game_html = f"""
             rect(fx, 8, 1, 2, fl === 0 ? "O" : "o");
             rect(fx, 7, 1, 1, fl === 0 ? "y" : "O");
           }});
+
+          // Клетка в Зале Цитадели (прутья открываются после спасения друга)
           for (let y = 26; y <= 50; y++) {{
             for (let x = 146; x <= 172; x++) {{
               if (y === 26 || y === 50 || x === 146 || x === 172) {{
                 rect(x, y, 1, 1, "y");
-              }} else if (x % 4 === 0) {{
+              }} else if (!state.friendRescued && x % 4 === 0) {{
                 rect(x, y, 1, 1, "c");
               }}
             }}
           }}
-          const friend = [
-            "...ccccc...",
-            "..ccccccc..",
-            "..cgyyygc..",
-            "...ccccc...",
-            "..b2b2b2b..",
-            "..b2b2b2b..",
-            "...t...t...",
-            "...T...T..."
-          ];
-          drawSprite(friend, 155, 34, phase === 0 ? 1 : 0);
+
+          const friendBob = phase % 2 === 0 ? 1 : 0;
+          if (!state.friendRescued) {{
+            drawFriend(154, 34, friendBob, false);
+          }} else {{
+            drawFriend(136, 48, friendBob, true);
+          }}
 
           if (!state.bossDefeated) {{
             rect(117, 62, 15, 2, "k");
@@ -913,34 +1006,9 @@ game_html = f"""
         }}
       }}
 
-      function drawHero(t) {{
-        if (state.gameOver) return;
-        const step = state.isMoving ? (Math.floor(t * 11) % 2) : 0;
-        const idle = !state.isMoving && (Math.floor(t * 2.5) % 2 === 0) ? 1 : 0;
-        const lLeg = step === 0 ? "t" : ".";
-        const rLeg = step === 1 ? "t" : ".";
-        const lBoot = step === 1 ? "T" : ".";
-        const rBoot = step === 0 ? "T" : ".";
-
-        rect(state.px + 1, state.py + 11, 8, 2, "sh");
-        const flashColor = state.hitFlash > 0 ? "r" : "b2";
-
-        const hero = [
-          "...yyyy...",
-          "..yccccy..",
-          "..cccccc..",
-          "...cwwc...",
-          `..r${{flashColor}}${{flashColor}}${{flashColor}}${{flashColor}}r.`,
-          `..r${{flashColor}}${{flashColor}}${{flashColor}}${{flashColor}}r.`,
-          `..${{lLeg}}....${{rLeg}}..`,
-          `..${{lBoot}}....${{rBoot}}..`
-        ];
-        drawSprite(hero, state.px, state.py, idle);
-      }}
-
       let last = performance.now();
       drawScene(0);
-      drawHero(0);
+      drawMainHero(0);
 
       function frame(now) {{
         const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
@@ -983,7 +1051,7 @@ game_html = f"""
         }}
 
         drawScene(state.animTime);
-        drawHero(state.animTime);
+        drawMainHero(state.animTime);
 
         setFloatingHint(getNearbyPrompt());
         locTitle.textContent = "ЛОКАЦИЯ: " + LOCS[state.loc].title;
