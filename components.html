@@ -12,14 +12,14 @@
     }
     body {
       margin: 0;
-      padding: 12px;
+      padding: 10px;
       background: #11131d;
       color: #f4f4f4;
       font-family: 'Press Start 2P', monospace;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     .game-frame {
       background: #1d2542;
@@ -29,7 +29,9 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      width: 666px;
+      max-width: 100%;
     }
     canvas {
       display: block;
@@ -40,6 +42,7 @@
       image-rendering: pixelated;
       image-rendering: crisp-edges;
       background: #181b28;
+      outline: none;
     }
     .hud-bar {
       width: 100%;
@@ -52,43 +55,56 @@
     }
     .status-box {
       width: 100%;
-      min-height: 44px;
+      min-height: 40px;
       background: #14182b;
       border: 2px solid #8fa4c7;
       padding: 8px 10px;
       font-size: 10px;
-      line-height: 1.6;
+      line-height: 1.55;
       color: #f4f4f4;
     }
-    .controls-row {
+    .controls-panel {
       width: 100%;
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .action-btn {
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 38px);
+      grid-template-rows: repeat(2, 34px);
+      gap: 4px;
+    }
+    .btn {
       font-family: 'Press Start 2P', monospace;
       font-size: 10px;
       background: #2b4494;
       color: #ffffff;
       border: 2px solid #ffffff;
-      box-shadow: 3px 3px 0px #000000;
-      padding: 10px 14px;
+      box-shadow: 2px 2px 0px #000000;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .action-btn:hover {
+    .btn:hover {
       background: #41a6f6;
     }
-    .action-btn:active {
+    .btn:active {
       transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0px #000000;
+      box-shadow: none;
+    }
+    .action-btn {
+      padding: 10px 14px;
+      height: 40px;
     }
     .hint {
       font-size: 9px;
       color: #a7f070;
       line-height: 1.5;
+      text-align: right;
     }
   </style>
 </head>
@@ -96,19 +112,28 @@
   <div class="game-frame">
     <div class="hud-bar">
       <span id="loc-label">ЛОКАЦИЯ: ШЕПЧУЩИЙ ЛЕС</span>
-      <span id="pos-label">X: 8 Y: 26</span>
+      <span id="pos-label">X: 10 Y: 36</span>
     </div>
 
-    <!-- Внутреннее разрешение 128x80 пикселей, масштабируется в 640x400 -->
     <canvas id="gameCanvas" width="128" height="80" tabindex="0"></canvas>
 
     <div class="status-box" id="status-box">
-      Кликни по экрану игры и используй стрелки (↑ ↓ ← →) для ходьбы, а E / Space или кнопку для действия.
+      Анимация идёт сразу. Кликни по экрану и жми стрелки (↑ ↓ ← →) или кнопки, а для действия — E / Space или кнопку справа.
     </div>
 
-    <div class="controls-row">
-      <button class="action-btn" id="interactBtn" type="button">✨ Взаимодействовать (E / Space)</button>
-      <div class="hint">Стрелки: движение<br>E / Space: действие</div>
+    <div class="controls-panel">
+      <div class="dpad">
+        <div></div>
+        <button class="btn" id="btnUp" type="button">↑</button>
+        <div></div>
+        <button class="btn" id="btnLeft" type="button">←</button>
+        <button class="btn" id="btnDown" type="button">↓</button>
+        <button class="btn" id="btnRight" type="button">→</button>
+      </div>
+
+      <button class="btn action-btn" id="interactBtn" type="button">✨ Действие (E / Space)</button>
+
+      <div class="hint">Стрелки / кнопки: ход<br>E / Space: действие</div>
     </div>
   </div>
 
@@ -178,7 +203,6 @@
       loc: "forest",
       px: 10,
       py: 36,
-      facing: "right",
       isMoving: false,
       animTime: 0,
       chestOpened: false,
@@ -189,37 +213,76 @@
 
     const keysDown = new Set();
 
-    // Фокус на canvas при клике, чтобы стрелки и пробел всегда попадали в игру
-    canvas.addEventListener("mousedown", () => canvas.focus());
-    window.addEventListener("load", () => canvas.focus());
+    function focusCanvas() {
+      try { canvas.focus({ preventScroll: true }); } catch (_) { canvas.focus(); }
+    }
 
-    window.addEventListener("keydown", (e) => {
-      const moveKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
-      const actionKeys = ["KeyE", "Space", "e", "E", " "];
+    canvas.addEventListener("pointerdown", focusCanvas);
+    window.addEventListener("DOMContentLoaded", focusCanvas);
+    window.addEventListener("load", focusCanvas);
 
-      if (moveKeys.includes(e.key) || actionKeys.includes(e.key) || actionKeys.includes(e.code)) {
+    function onKeyDown(e) {
+      const code = e.code || "";
+      const key = e.key || "";
+      const isArrow = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(key) ||
+                      ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(code);
+      const isAction = ["KeyE", "Space"].includes(code) || ["e", "E", " "].includes(key);
+
+      if (isArrow || isAction) {
         e.preventDefault();
+        e.stopPropagation();
       }
 
-      if (actionKeys.includes(e.code) || actionKeys.includes(e.key)) {
+      if (isAction) {
         if (!e.repeat) {
           handleInteract();
         }
         return;
       }
 
-      if (moveKeys.includes(e.key)) {
-        keysDown.add(e.key);
+      if (isArrow) {
+        keysDown.add(code || key);
       }
-    }, { passive: false });
+    }
 
-    window.addEventListener("keyup", (e) => {
-      keysDown.delete(e.key);
-    });
+    function onKeyUp(e) {
+      const code = e.code || "";
+      const key = e.key || "";
+      keysDown.delete(code || key);
+      keysDown.delete(key);
+    }
 
-    interactBtn.addEventListener("click", () => {
+    window.addEventListener("keydown", onKeyDown, { passive: false });
+    document.addEventListener("keydown", onKeyDown, { passive: false });
+    canvas.addEventListener("keydown", onKeyDown, { passive: false });
+
+    window.addEventListener("keyup", onKeyUp);
+    document.addEventListener("keyup", onKeyUp);
+    canvas.addEventListener("keyup", onKeyUp);
+
+    function bindHoldButton(btnId, keyName) {
+      const btn = document.getElementById(btnId);
+      const press = (ev) => {
+        ev.preventDefault();
+        focusCanvas();
+        keysDown.add(keyName);
+      };
+      const release = () => keysDown.delete(keyName);
+
+      btn.addEventListener("pointerdown", press);
+      window.addEventListener("pointerup", release);
+      btn.addEventListener("mouseleave", release);
+    }
+
+    bindHoldButton("btnUp", "ArrowUp");
+    bindHoldButton("btnDown", "ArrowDown");
+    bindHoldButton("btnLeft", "ArrowLeft");
+    bindHoldButton("btnRight", "ArrowRight");
+
+    interactBtn.addEventListener("click", (ev) => {
+      ev.preventDefault();
       handleInteract();
-      canvas.focus();
+      focusCanvas();
     });
 
     function setMessage(msg) {
@@ -230,11 +293,9 @@
       return Math.hypot(x1 - x2, y1 - y2);
     }
 
-    // Сетка проходимости 128x80
     function buildCollisionGrid(loc) {
       const grid = Array.from({ length: H }, () => Array(W).fill(true));
 
-      // Границы экрана
       for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
           if (x < 4 || x >= W - 12 || y < 5 || y >= H - 11) {
@@ -259,7 +320,6 @@
             }
           }
         }
-        // Сундук (если ещё не открыт)
         if (!state.chestOpened) {
           for (let dy = 2; dy < 7; dy++) {
             for (let dx = 0; dx < 9; dx++) {
@@ -267,7 +327,6 @@
             }
           }
         }
-        // Гоблин (если не побеждён)
         if (!state.goblinCleared) {
           for (let dy = 2; dy < 9; dy++) {
             for (let dx = 1; dx < 8; dx++) {
@@ -275,14 +334,12 @@
             }
           }
         }
-        // Разрешаем проход у портала справа
         for (let y = 34; y <= 45; y++) {
           for (let x = W - 13; x < W - 4; x++) {
             grid[y][x] = true;
           }
         }
       } else if (loc === "bridge") {
-        // Вода по центру (x 50..77) непроходима, кроме моста (y 34..44)
         for (let y = 0; y < H; y++) {
           for (let x = 50; x <= 77; x++) {
             if (y < 34 || y > 44) {
@@ -290,7 +347,6 @@
             }
           }
         }
-        // Голем на мосту
         if (!state.bridgeUnlocked) {
           for (let dy = 2; dy < 10; dy++) {
             for (let dx = 1; dx < 9; dx++) {
@@ -304,13 +360,11 @@
           }
         }
       } else if (loc === "citadel") {
-        // Клетка с другом справа (x 98..115, y 18..33)
         for (let y = 18; y <= 33; y++) {
           for (let x = 98; x <= 115; x++) {
             grid[y][x] = false;
           }
         }
-        // Страж перед клеткой
         if (!state.bossCleared) {
           for (let dy = 2; dy < 10; dy++) {
             for (let dx = 1; dx < 9; dx++) {
@@ -324,7 +378,6 @@
     }
 
     function canMoveTo(grid, nx, ny) {
-      // Хитбокс нижней части героя (8x8 спрайт -> ноги/тело x+1..x+6, y+3..y+7)
       for (let oy = 3; oy <= 7; oy++) {
         for (let ox = 1; ox <= 6; ox++) {
           const gx = nx + ox;
@@ -348,7 +401,7 @@
       ) {
         if (state.loc === "forest" && !state.goblinCleared) {
           state.px -= 4;
-          setMessage("Гоблин-стражник преграждает путь! Подойди к нему и нажми действие.");
+          setMessage("Гоблин-стражник не пускает! Подойди к нему и нажми действие.");
           return;
         }
         if (state.loc === "bridge" && !state.bridgeUnlocked) {
@@ -370,19 +423,19 @@
       if (loc === "forest") {
         if (!state.chestOpened && dist(px, py, 35, 29) <= 13) {
           state.chestOpened = true;
-          setMessage("Ты открыл сундук! Внутри найден лечебный эликсир. Иди к гоблину справа.");
+          setMessage("Сундук открыт! Найден лечебный эликсир. Иди к гоблину справа.");
           return;
         }
         if (!state.goblinCleared && dist(px, py, 85, 39) <= 14) {
           state.goblinCleared = true;
-          setMessage("Испытание с гоблином пройдено! Путь к порталу справа открыт.");
+          setMessage("Гоблин побеждён! Путь к порталу справа открыт.");
           return;
         }
         setMessage("Подойди ближе к сундуку или гоблину и нажми действие.");
       } else if (loc === "bridge") {
         if (!state.bridgeUnlocked && dist(px, py, 62, 34) <= 15) {
           state.bridgeUnlocked = true;
-          setMessage("Рунический Голем пропустил тебя через мост! Иди в правый портал в Цитадель.");
+          setMessage("Голем пропустил тебя! Иди в правый портал в Цитадель.");
           return;
         }
         setMessage("Подойди ближе к Голему на мосту.");
@@ -423,7 +476,6 @@
       if (state.loc === "forest") {
         pxRect(0, 0, W, H, "g");
 
-        // Фактура травы и лёгкое покачивание пучков
         for (let y = 0; y < H; y += 2) {
           for (let x = 0; x < W; x += 2) {
             const sway = (phase === 1 || phase === 3) && ((x + y) % 8 === 0) ? 1 : 0;
@@ -435,36 +487,27 @@
           }
         }
 
-        // Тропинка с кромкой
         for (let x = 4; x < W - 4; x++) {
           for (let dy = -4; dy <= 4; dy++) {
             const yy = 39 + dy;
-            if (Math.abs(dy) === 4) {
-              pxRect(x, yy, 1, 1, "P");
-            } else {
-              pxRect(x, yy, 1, 1, (x + dy) % 9 === 0 ? "P" : "p");
-            }
+            pxRect(x, yy, 1, 1, Math.abs(dy) === 4 ? "P" : ((x + dy) % 9 === 0 ? "P" : "p"));
           }
         }
 
-        // Деревья с покачивающейся кроной
         const trees = [
           [6, 3], [24, 3], [42, 3], [60, 3], [78, 3], [96, 3],
           [8, 58], [26, 58], [44, 58], [62, 58], [80, 58], [98, 58]
         ];
         trees.forEach(([tx, ty], idx) => {
           const shift = ((phase + idx) % 4 === 0) ? 1 : (((phase + idx) % 4 === 2) ? -1 : 0);
-          // Крона
           for (let dy = 0; dy < 7; dy++) {
             for (let dx = 0; dx < 12; dx++) {
-              const distC = Math.hypot(dx - 5.5, dy - 3.0);
-              if (distC <= 5.2) {
+              if (Math.hypot(dx - 5.5, dy - 3.0) <= 5.2) {
                 const col = (dx + dy + phase) % 3 === 0 ? "G" : (dy > 4 ? "d" : "g");
                 pxRect(tx + dx + shift, ty + dy, 1, 1, col);
               }
             }
           }
-          // Ствол
           for (let dy = 6; dy < 12; dy++) {
             for (let dx = 4; dx < 9; dx++) {
               pxRect(tx + dx, ty + dy, 1, 1, dx === 8 ? "T" : "t");
@@ -472,14 +515,12 @@
           }
         });
 
-        // Портал справа
         for (let y = 34; y <= 45; y++) {
           for (let x = W - 10; x < W - 6; x++) {
             pxRect(x, y, 1, 1, (y + phase) % 2 === 0 ? "M" : "m");
           }
         }
 
-        // Сундук
         const chestSprite = state.chestOpened
           ? [
               ".........",
@@ -501,7 +542,6 @@
             ];
         drawMatrixSprite(chestSprite, 32, 26, 0);
 
-        // Гоблин
         if (!state.goblinCleared) {
           const goblinSprite = [
             "..gggg..",
@@ -519,16 +559,13 @@
       } else if (state.loc === "bridge") {
         pxRect(0, 0, W, H, "g");
 
-        // Река по центру (x 50..77) с бегущими бликами
         for (let y = 0; y < H; y++) {
           for (let x = 50; x <= 77; x++) {
             const wave = (y * 2 + Math.floor(t * 8) + x) % 8;
-            const col = wave === 0 ? "W" : (wave === 1 && x % 3 === 0 ? "c" : "w");
-            pxRect(x, y, 1, 1, col);
+            pxRect(x, y, 1, 1, wave === 0 ? "W" : (wave === 1 && x % 3 === 0 ? "c" : "w"));
           }
         }
 
-        // Тропинки
         for (let x = 4; x < 50; x++) {
           for (let dy = -4; dy <= 4; dy++) {
             pxRect(x, 39 + dy, 1, 1, Math.abs(dy) === 4 ? "P" : "p");
@@ -540,22 +577,18 @@
           }
         }
 
-        // Мост
         for (let y = 34; y <= 44; y++) {
           for (let x = 49; x <= 78; x++) {
-            const isEdge = y === 34 || y === 44;
-            pxRect(x, y, 1, 1, isEdge ? "B" : (x % 3 === 0 ? "B" : "b"));
+            pxRect(x, y, 1, 1, (y === 34 || y === 44) ? "B" : (x % 3 === 0 ? "B" : "b"));
           }
         }
 
-        // Портал в цитадель справа
         for (let y = 34; y <= 45; y++) {
           for (let x = W - 10; x < W - 6; x++) {
             pxRect(x, y, 1, 1, (y + phase) % 2 === 0 ? "M" : "m");
           }
         }
 
-        // Голем
         if (!state.bridgeUnlocked) {
           const golemSprite = [
             "..SSSSSS..",
@@ -587,21 +620,18 @@
           }
         }
 
-        // Красный ковёр
         for (let x = 8; x < 98; x++) {
           for (let dy = -3; dy <= 3; dy++) {
             pxRect(x, 40 + dy, 1, 1, Math.abs(dy) === 3 ? "T" : "r");
           }
         }
 
-        // Мерцающие факелы
         [18, 38, 58, 78].forEach((fx, idx) => {
           const fl = (phase + idx) % 2;
           pxRect(fx, 5, 1, 1, fl === 0 ? "O" : "o");
           pxRect(fx, 6, 1, 1, fl === 0 ? "y" : "O");
         });
 
-        // Клетка с другом справа
         for (let y = 18; y <= 33; y++) {
           for (let x = 98; x <= 115; x++) {
             if (y === 18 || y === 33 || x === 98 || x === 115) {
@@ -666,29 +696,30 @@
 
     let lastTime = performance.now();
 
+    // Первичная отрисовка сразу при старте скрипта
+    drawLocation(0);
+    drawHero(0);
+
     function loop(now) {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
       state.animTime += dt;
 
-      let vx = 0;
-      let vy = 0;
-      if (keysDown.has("ArrowLeft")) vx -= 1;
-      if (keysDown.has("ArrowRight")) vx += 1;
-      if (keysDown.has("ArrowUp")) vy -= 1;
-      if (keysDown.has("ArrowDown")) vy += 1;
+      const up = keysDown.has("ArrowUp");
+      const down = keysDown.has("ArrowDown");
+      const left = keysDown.has("ArrowLeft");
+      const right = keysDown.has("ArrowRight");
 
+      const vx = (right ? 1 : 0) - (left ? 1 : 0);
+      const vy = (down ? 1 : 0) - (up ? 1 : 0);
       state.isMoving = vx !== 0 || vy !== 0;
-      if (vx < 0) state.facing = "left";
-      else if (vx > 0) state.facing = "right";
 
       if (state.isMoving) {
-        const speed = 36; // пикселей сетки в секунду
+        const speed = 36;
         const stepX = vx * speed * dt;
         const stepY = vy * speed * dt;
         const grid = buildCollisionGrid(state.loc);
 
-        // Раздельная проверка по X и Y, чтобы можно было скользить вдоль стен
         const stepsX = Math.ceil(Math.abs(stepX));
         const dirX = Math.sign(stepX);
         for (let i = 0; i < stepsX; i++) {
