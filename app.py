@@ -617,8 +617,8 @@ game_html = """
           <h1 class="pixel-title">DUNGEONS AND VANYA</h1>
           <div class="dnd-crest-line"></div>
           <div class="difficulty-picker" role="group" aria-label="Выбор сложности">
-            <button class="diff-btn active" id="diffStory" type="button">🌿 Сюжетный</button>
-            <button class="diff-btn" id="diffHard" type="button">⚔️ Хардкорный d20</button>
+            <button class="diff-btn active" id="diffStory" type="button">Сюжетный</button>
+            <button class="diff-btn" id="diffHard" type="button">Хардкорный d20</button>
           </div>
           <button class="dnd-btn" id="btnStartGame" type="button">▶ Начать игру</button>
         </div>
@@ -662,7 +662,7 @@ game_html = """
           <div class="portrait-stage" id="combatPortraitStage">
             <div style="text-align: center;">
               <canvas class="portrait-canvas" id="combatHeroCanvas" width="64" height="64"></canvas>
-              <div style="color: #9be7ff; font-weight: bold; margin-top: 4px;" id="combatHeroHpLabel">Ваня: 115 HP</div>
+              <div style="color: #9be7ff; font-weight: bold; margin-top: 4px;" id="combatHeroHpLabel">Ваня: 100 HP</div>
             </div>
             <div style="font-size: 28px; font-weight: bold; color: #e6b85c;">VS</div>
             <div style="text-align: center;">
@@ -679,7 +679,7 @@ game_html = """
               <button class="dnd-btn" id="btnRollDice" type="button">🎲 Атака (d20)</button>
               <button class="dnd-btn crit-btn" id="btnLungeDice" type="button">⚡ Выпад (Вдохн.)</button>
               <button class="dnd-btn alt" id="btnParryDice" type="button">🛡️ Парировать</button>
-              <button class="dnd-btn heal" id="btnPotionDice" type="button">🧪 Зелье (3)</button>
+              <button class="dnd-btn heal" id="btnPotionDice" type="button">🧪 Зелье (2)</button>
             </div>
             <div class="dice-box">
               <div class="d20 enemy" id="enemyDie">?</div>
@@ -823,7 +823,7 @@ game_html = """
       const W = 480;
       const H = 270;
 
-      // Более мягкая, спокойная фоновая музыка на Web Audio API
+      // Прежняя фоновая музыка и музыка боя
       const MusicEngine = (function() {
         let audioCtx = null;
         let enabled = true;
@@ -832,28 +832,28 @@ game_html = """
 
         const themes = {
           menu: [
-            196.00, 246.94, 293.66, 392.00,
-            293.66, 246.94, 220.00, 261.63,
-            196.00, 246.94, 293.66, 329.63,
-            293.66, 246.94, 196.00, 246.94
+            196.00, 293.66, 329.63, 392.00,
+            349.23, 293.66, 261.63, 293.66,
+            220.00, 329.63, 392.00, 440.00,
+            392.00, 329.63, 293.66, 246.94
           ],
           play: [
-            220.00, 261.63, 329.63, 392.00,
-            329.63, 261.63, 246.94, 293.66,
-            196.00, 246.94, 293.66, 392.00,
-            329.63, 293.66, 261.63, 220.00
+            261.63, 392.00, 329.63, 440.00,
+            392.00, 349.23, 329.63, 293.66,
+            246.94, 369.99, 293.66, 392.00,
+            329.63, 293.66, 261.63, 329.63
           ],
           combat: [
-            146.83, 174.61, 220.00, 261.63,
-            220.00, 174.61, 164.81, 196.00,
-            146.83, 196.00, 220.00, 246.94,
-            220.00, 196.00, 174.61, 146.83
+            164.81, 196.00, 220.00, 196.00,
+            155.56, 185.00, 207.65, 185.00,
+            146.83, 196.00, 246.94, 220.00,
+            174.61, 164.81, 146.83, 130.81
           ],
           victory: [
-            261.63, 329.63, 392.00, 523.25,
-            493.88, 392.00, 329.63, 392.00,
             293.66, 369.99, 440.00, 587.33,
-            523.25, 392.00, 329.63, 261.63
+            523.25, 440.00, 493.88, 587.33,
+            440.00, 369.99, 440.00, 587.33,
+            659.25, 587.33, 440.00, 587.33
           ]
         };
 
@@ -874,18 +874,18 @@ game_html = """
           const now = audioCtx.currentTime;
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = "sine";
+          osc.type = mode === "combat" ? "square" : (mode === "victory" ? "triangle" : "sine");
           osc.frequency.setValueAtTime(freq, now);
 
-          const peak = mode === "combat" ? 0.022 : 0.028;
+          const peak = mode === "combat" ? 0.022 : 0.042;
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(peak, now + 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+          gain.gain.exponentialRampToValueAtTime(peak, now + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
 
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(now);
-          osc.stop(now + 0.44);
+          osc.stop(now + 0.27);
         }
 
         function sfxNote(freq, dur, type, vol, delay) {
@@ -893,11 +893,11 @@ game_html = """
           const start = audioCtx.currentTime + (delay || 0);
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = type || "sine";
+          osc.type = type || "triangle";
           osc.frequency.setValueAtTime(freq, start);
 
           gain.gain.setValueAtTime(0.0001, start);
-          gain.gain.exponentialRampToValueAtTime(vol || 0.06, start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(vol || 0.08, start + 0.012);
           gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
 
           osc.connect(gain);
@@ -915,7 +915,7 @@ game_html = """
 
         function startLoop() {
           if (timerId) clearInterval(timerId);
-          const intervalMs = currentMode === "combat" ? 360 : 410;
+          const intervalMs = currentMode === "combat" ? 195 : 270;
           timerId = setInterval(tick, intervalMs);
         }
 
@@ -947,45 +947,47 @@ game_html = """
             ensureCtx();
             if (!enabled || !audioCtx) return;
             if (kind === "dice") {
-              sfxNote(310, 0.06, "sine", 0.04, 0);
-              sfxNote(390, 0.06, "sine", 0.04, 0.06);
-              sfxNote(460, 0.07, "sine", 0.04, 0.12);
+              sfxNote(340, 0.05, "square", 0.05, 0);
+              sfxNote(420, 0.05, "square", 0.05, 0.05);
+              sfxNote(510, 0.06, "square", 0.05, 0.10);
             } else if (kind === "hit") {
-              sfxNote(220, 0.10, "triangle", 0.06, 0);
-              sfxNote(165, 0.12, "sine", 0.06, 0.05);
+              sfxNote(240, 0.09, "sawtooth", 0.08, 0);
+              sfxNote(150, 0.11, "triangle", 0.08, 0.04);
             } else if (kind === "miss") {
-              sfxNote(200, 0.08, "sine", 0.05, 0);
-              sfxNote(150, 0.11, "sine", 0.04, 0.06);
+              sfxNote(210, 0.07, "sine", 0.06, 0);
+              sfxNote(155, 0.11, "sine", 0.05, 0.06);
             } else if (kind === "crit") {
-              sfxNote(523.25, 0.09, "triangle", 0.08, 0);
-              sfxNote(659.25, 0.09, "triangle", 0.08, 0.07);
-              sfxNote(783.99, 0.14, "sine", 0.08, 0.14);
+              sfxNote(523.25, 0.08, "triangle", 0.10, 0);
+              sfxNote(659.25, 0.08, "triangle", 0.10, 0.06);
+              sfxNote(783.99, 0.10, "triangle", 0.11, 0.12);
+              sfxNote(1046.50, 0.18, "sine", 0.10, 0.18);
             } else if (kind === "hurt") {
-              sfxNote(175, 0.12, "triangle", 0.06, 0);
-              sfxNote(123.47, 0.16, "sine", 0.06, 0.07);
+              sfxNote(180, 0.12, "sawtooth", 0.08, 0);
+              sfxNote(110, 0.16, "sawtooth", 0.08, 0.07);
             } else if (kind === "heal") {
-              sfxNote(440, 0.10, "sine", 0.06, 0);
-              sfxNote(554.37, 0.10, "sine", 0.06, 0.08);
-              sfxNote(659.25, 0.15, "sine", 0.07, 0.16);
+              sfxNote(440, 0.09, "sine", 0.07, 0);
+              sfxNote(554.37, 0.09, "sine", 0.07, 0.07);
+              sfxNote(659.25, 0.14, "sine", 0.08, 0.14);
             } else if (kind === "chest") {
-              sfxNote(392.00, 0.09, "sine", 0.06, 0);
-              sfxNote(493.88, 0.09, "sine", 0.06, 0.08);
-              sfxNote(587.33, 0.16, "sine", 0.07, 0.16);
+              sfxNote(392.00, 0.08, "triangle", 0.08, 0);
+              sfxNote(493.88, 0.08, "triangle", 0.08, 0.07);
+              sfxNote(587.33, 0.14, "triangle", 0.09, 0.14);
             } else if (kind === "puzzleOk") {
-              sfxNote(523.25, 0.09, "sine", 0.07, 0);
-              sfxNote(659.25, 0.09, "sine", 0.07, 0.08);
-              sfxNote(783.99, 0.18, "sine", 0.08, 0.16);
+              sfxNote(523.25, 0.08, "triangle", 0.08, 0);
+              sfxNote(659.25, 0.08, "triangle", 0.08, 0.08);
+              sfxNote(783.99, 0.16, "triangle", 0.09, 0.16);
             } else if (kind === "puzzleErr") {
-              sfxNote(220, 0.10, "sine", 0.05, 0);
-              sfxNote(174.61, 0.14, "sine", 0.05, 0.09);
+              sfxNote(220, 0.11, "sawtooth", 0.06, 0);
+              sfxNote(174.61, 0.15, "sawtooth", 0.06, 0.09);
             } else if (kind === "phase2") {
-              sfxNote(146.83, 0.14, "triangle", 0.07, 0);
-              sfxNote(220.00, 0.16, "sine", 0.07, 0.11);
+              sfxNote(130.81, 0.14, "sawtooth", 0.09, 0);
+              sfxNote(196.00, 0.14, "sawtooth", 0.09, 0.11);
+              sfxNote(277.18, 0.20, "sawtooth", 0.10, 0.22);
             } else if (kind === "victory") {
-              sfxNote(523.25, 0.11, "sine", 0.08, 0);
-              sfxNote(659.25, 0.11, "sine", 0.08, 0.10);
-              sfxNote(783.99, 0.11, "sine", 0.08, 0.20);
-              sfxNote(1046.50, 0.28, "sine", 0.09, 0.30);
+              sfxNote(523.25, 0.10, "triangle", 0.09, 0);
+              sfxNote(659.25, 0.10, "triangle", 0.09, 0.09);
+              sfxNote(783.99, 0.10, "triangle", 0.09, 0.18);
+              sfxNote(1046.50, 0.25, "triangle", 0.11, 0.27);
             }
           }
         };
@@ -1001,15 +1003,19 @@ game_html = """
       const DIFFICULTY_CONFIG = {
         story: {
           label: "Сюжетный",
-          maxHp: 115,
-          potions: 3,
-          enemyAtkDelta: -2
+          maxHp: 100,
+          potions: 2,
+          enemyAtkDelta: 0,
+          enemyScale: 0.9,
+          phase2Bonus: 5
         },
         hard: {
           label: "Хардкорный d20",
-          maxHp: 95,
-          potions: 2,
-          enemyAtkDelta: 3
+          maxHp: 82,
+          potions: 1,
+          enemyAtkDelta: 6,
+          enemyScale: 1.15,
+          phase2Bonus: 7
         }
       };
 
@@ -1157,7 +1163,7 @@ game_html = """
       let isRolling = false;
       let parryBonusNext = 0;
       let lungeReductionNext = 1.0;
-      let potionsLeft = 3;
+      let potionsLeft = 2;
       let currentRiddleIdx = 0;
       let crystalSeq = [];
       let leverStates = [false, true, false, true, false];
@@ -1680,7 +1686,9 @@ game_html = """
         const info = ENEMY_THREATS[enemyType];
         const cfg = DIFFICULTY_CONFIG[state.difficulty] || DIFFICULTY_CONFIG.story;
         const adjusted = Object.assign({}, enemyConfig, {
-          atk: Math.max(4, enemyConfig.atk + cfg.enemyAtkDelta)
+          atk: Math.max(4, enemyConfig.atk + cfg.enemyAtkDelta),
+          dmgScale: cfg.enemyScale,
+          phase2Bonus: cfg.phase2Bonus
         });
         startCutscene([
           {
@@ -1759,14 +1767,15 @@ game_html = """
         if (!currentEnemy || !currentEnemy.isBoss || currentEnemy.phaseTwo) return "";
         if (currentEnemy.hp > 0 && currentEnemy.hp <= Math.floor(currentEnemy.maxHp * 0.5)) {
           currentEnemy.phaseTwo = true;
-          currentEnemy.atk += 5;
+          const bonus = currentEnemy.phase2Bonus || 5;
+          currentEnemy.atk += bonus;
           MusicEngine.sfx("phase2");
           document.getElementById("combatPortraitStage").classList.add("boss-enraged");
           const banterEl = document.getElementById("combatBanter");
           banterEl.classList.remove("fumble");
           banterEl.classList.add("phase2");
           banterEl.textContent =
-            "ФАЗА II! Злой Колдун вспыхивает тёмным пламенем и усиливает атаки (+5 к урону)!";
+            "ФАЗА II! Злой Колдун вспыхивает тёмным пламенем и усиливает атаки (+" + bonus + " к урону)!";
           return " 🔥 Колдун переходит во 2-ю фазу! ";
         }
         return "";
@@ -1777,9 +1786,10 @@ game_html = """
         const eRoll = Math.floor(Math.random() * 20) + 1;
         eDieEl.textContent = eRoll;
 
-        let eDmg = Math.max(6, Math.floor(eRoll * 0.9) + currentEnemy.atk);
-        if (eRoll === 20) eDmg += 8;
-        if (eRoll === 1) eDmg = 4;
+        const scale = currentEnemy.dmgScale || 1.0;
+        let eDmg = Math.max(6, Math.floor((Math.floor(eRoll * 0.9) + currentEnemy.atk) * scale));
+        if (eRoll === 20) eDmg += Math.round(8 * scale);
+        if (eRoll === 1) eDmg = Math.max(3, Math.round(4 * scale));
         eDmg = Math.max(2, Math.round(eDmg * damageReductionFactor * lungeReductionNext));
         lungeReductionNext = 1.0;
 
