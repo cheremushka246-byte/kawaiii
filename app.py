@@ -314,6 +314,10 @@ game_html = """
       padding: 12px;
       min-height: 196px;
     }
+    .portrait-stage.boss-enraged {
+      border-color: #ff5577;
+      box-shadow: inset 0 0 28px rgba(196, 54, 72, 0.35);
+    }
     .portrait-canvas {
       width: 184px;
       height: 184px;
@@ -336,6 +340,14 @@ game_html = """
       border-left: 3px solid #e6b85c;
       padding: 8px 12px;
     }
+    .combat-subnote.fumble {
+      color: #ff9eb5;
+      border-left-color: #ff4d6d;
+    }
+    .combat-subnote.phase2 {
+      color: #ff85a6;
+      border-left-color: #ff4d6d;
+    }
 
     .dice-arena {
       display: flex;
@@ -354,8 +366,8 @@ game_html = """
       gap: 5px;
     }
     .d20 {
-      width: 62px;
-      height: 62px;
+      width: 64px;
+      height: 64px;
       background: #9e2736;
       border: 3px solid #e6b85c;
       display: flex;
@@ -365,21 +377,30 @@ game_html = """
       font-weight: 900;
       color: #ffffff;
       clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+      transition: transform 0.12s ease;
     }
     .d20.enemy {
       background: #4b2863;
     }
     .d20.crit {
       background: #c96a16;
-      box-shadow: 0 0 14px #ffcf66;
+      box-shadow: 0 0 16px #ffcf66;
+      transform: scale(1.12);
+    }
+    .d20.fumble {
+      background: #383c54;
+      border-color: #ff6b8b;
+      color: #ffb3c4;
+      transform: scale(0.92);
     }
     .d20.rolling {
-      animation: diceShake 0.14s infinite;
+      animation: diceSpinShake 0.11s infinite;
     }
-    @keyframes diceShake {
-      0% { transform: rotate(-10deg) scale(1.06); }
-      50% { transform: rotate(10deg) scale(0.96); }
-      100% { transform: rotate(-6deg) scale(1.04); }
+    @keyframes diceSpinShake {
+      0% { transform: rotate(-18deg) scale(1.12); }
+      33% { transform: rotate(16deg) scale(0.94); }
+      66% { transform: rotate(-12deg) scale(1.08); }
+      100% { transform: rotate(12deg) scale(1.0); }
     }
 
     .combat-actions {
@@ -572,7 +593,7 @@ game_html = """
             <span id="combatEnemyName">СХВАТКА</span>
             <span id="combatStatusHp">Враг HP: 46/46 | Жизни: ❤️❤️❤️</span>
           </div>
-          <div class="portrait-stage">
+          <div class="portrait-stage" id="combatPortraitStage">
             <div style="text-align: center;">
               <canvas class="portrait-canvas" id="combatHeroCanvas" width="64" height="64"></canvas>
               <div style="color: #9be7ff; font-weight: bold; margin-top: 4px;" id="combatHeroHpLabel">Ваня: 100 HP</div>
@@ -733,7 +754,6 @@ game_html = """
       const W = 480;
       const H = 270;
 
-      // Обновлённая музыка и звуковые эффекты на Web Audio API
       const MusicEngine = (function() {
         let audioCtx = null;
         let enabled = true;
@@ -863,6 +883,9 @@ game_html = """
             } else if (kind === "hit") {
               sfxNote(240, 0.09, "sawtooth", 0.08, 0);
               sfxNote(150, 0.11, "triangle", 0.08, 0.04);
+            } else if (kind === "miss") {
+              sfxNote(210, 0.07, "sine", 0.06, 0);
+              sfxNote(155, 0.11, "sine", 0.05, 0.06);
             } else if (kind === "crit") {
               sfxNote(523.25, 0.08, "triangle", 0.10, 0);
               sfxNote(659.25, 0.08, "triangle", 0.10, 0.06);
@@ -886,6 +909,10 @@ game_html = """
             } else if (kind === "puzzleErr") {
               sfxNote(220, 0.11, "sawtooth", 0.06, 0);
               sfxNote(174.61, 0.15, "sawtooth", 0.06, 0.09);
+            } else if (kind === "phase2") {
+              sfxNote(130.81, 0.14, "sawtooth", 0.09, 0);
+              sfxNote(196.00, 0.14, "sawtooth", 0.09, 0.11);
+              sfxNote(277.18, 0.20, "sawtooth", 0.10, 0.22);
             } else if (kind === "victory") {
               sfxNote(523.25, 0.10, "triangle", 0.09, 0);
               sfxNote(659.25, 0.10, "triangle", 0.09, 0.09);
@@ -930,7 +957,7 @@ game_html = """
         crystal:   { idx: 3, name: "4/7: ЗАЛ КРИСТАЛЛОВ",        goal: "Собери верную цепочку из 5 рун у алтаря в центре зала.", next: "cavern",    portalX: 438, yMin: 106, yMax: 160 },
         cavern:    { idx: 4, name: "5/7: ЛАВОВЫЕ ПЕЩЕРЫ",      goal: "Возьми усиления, победи Огненного Демона и иди в портал.", next: "labyrinth", portalX: 438, yMin: 106, yMax: 160 },
         labyrinth: { idx: 5, name: "6/7: ВРАТА ЛАБИРИНТА",     goal: "Переведи все 5 связанных рычагов в положение ВВЕРХ.", next: "citadel",   portalX: 438, yMin: 106, yMax: 160 },
-        citadel:   { idx: 6, name: "7/7: ТРОННЫЙ ЗАЛ ЦИТАДЕЛИ", goal: "Победи Злого Колдуна и освободи Артёма из клетки!", next: null,        portalX: null, yMin: 0, yMax: 0 }
+        citadel:   { idx: 6, name: "7/7: ТРОННЫЙ ЗАЛ ЦИТАДЕЛИ", goal: "Победи Злого Колдуна (включая 2-ю фазу!) и освободи Артёма.", next: null,        portalX: null, yMin: 0, yMax: 0 }
       };
 
       const ENEMY_THREATS = {
@@ -956,6 +983,18 @@ game_html = """
         "КРИТИЧЕСКИЙ УДАР (20)! Ваня вкладывает всю силу в точный выпад — очки блестят, клинок поёт!",
         "НАТУРАЛЬНАЯ ДВАДЦАТКА! Блестящий расчёт и молниеносный удар прямо в слабую точку врага!",
         "КРИТ 20! Удача на стороне Вани — сокрушительный удар оставляет врагу мало шансов!"
+      ];
+
+      const FUMBLE_QUOTES = [
+        "НЕУДАЧНЫЙ БРОСОК (1)! Клинок скользнул в сторону, но Ваня вовремя держит равновесие.",
+        "ПРОВАЛ (1)! Кубик подвёл — удар вышел слабым, зато следующий ход можно перевернуть с умом.",
+        "НИЗКИЙ БРОСОК (1)! Ваня едва не оступился, но не теряет духа ради Артёма."
+      ];
+
+      const LOW_ROLL_QUOTES = [
+        "Неточный бросок — удар вышел скользящим, но схватка ещё впереди.",
+        "Бросок невысокий: враг успевает прикрыться отчасти.",
+        "Сдержанный бросок — стоит приберечь Вдохновение или встать в защиту."
       ];
 
       const RIDDLES = [
@@ -1328,9 +1367,13 @@ game_html = """
         p(29, 28, 6, 1, "heart");
       }
 
-      function drawEnemyPortrait(targetCtx, type, t) {
+      function drawEnemyPortrait(targetCtx, type, t, enraged) {
         targetCtx.clearRect(0, 0, 64, 64);
-        const bob = Math.floor(t * 4) % 2;
+        const bob = Math.floor(t * (enraged ? 7 : 4)) % 2;
+        if (enraged) {
+          targetCtx.fillStyle = (Math.floor(t * 8) % 2 === 0) ? "rgba(255, 77, 109, 0.28)" : "rgba(194, 110, 224, 0.24)";
+          targetCtx.fillRect(6, 4, 52, 58);
+        }
         function p(x, y, w, h, col) {
           targetCtx.fillStyle = PAL[col] || col;
           targetCtx.fillRect(x, y + bob, w, h);
@@ -1396,19 +1439,19 @@ game_html = """
           p(26, 37, 12, 23, "O");
           p(29, 41, 6, 15, "lava2");
         } else {
-          p(28, 2, 8, 5, "m");
-          p(23, 7, 18, 6, "m");
-          p(15, 13, 34, 4, "M");
+          p(28, 2, 8, 5, enraged ? "r" : "m");
+          p(23, 7, 18, 6, enraged ? "r" : "m");
+          p(15, 13, 34, 4, enraged ? "y" : "M");
           p(20, 17, 24, 15, "skd");
-          p(23, 21, 6, 3, "r");
-          p(35, 21, 6, 3, "r");
+          p(23, 21, 6, 3, enraged ? "y" : "r");
+          p(35, 21, 6, 3, enraged ? "y" : "r");
           p(26, 28, 12, 2, "k");
-          p(14, 33, 36, 27, "m");
-          p(17, 35, 30, 25, "M");
+          p(14, 33, 36, 27, enraged ? "R" : "m");
+          p(17, 35, 30, 25, enraged ? "r" : "M");
           p(29, 33, 6, 27, "y");
-          p(31, 37, 2, 19, "O");
+          p(31, 37, 2, 19, enraged ? "heart" : "O");
           p(51, 17, 3, 43, "t");
-          p(49, 11, 7, 7, "M");
+          p(49, 11, 7, 7, enraged ? "heart" : "M");
           p(51, 13, 3, 3, "c");
         }
       }
@@ -1497,22 +1540,34 @@ game_html = """
       }
 
       function openCombat(enemyConfig) {
-        currentEnemy = Object.assign({}, enemyConfig);
+        currentEnemy = Object.assign({}, enemyConfig, {
+          isBoss: enemyConfig.type === "sorcerer",
+          phaseTwo: false
+        });
         parryBonusNext = 0;
         lungeReductionNext = 1.0;
         potionsLeft = 2;
         activeOverlay = "combat";
         updateHud();
         combatOverlay.classList.remove("hidden");
+        document.getElementById("combatPortraitStage").classList.remove("boss-enraged");
         document.getElementById("combatEnemyName").textContent = "СХВАТКА: " + currentEnemy.name.toUpperCase();
+
         const pDie = document.getElementById("playerDie");
+        const eDie = document.getElementById("enemyDie");
         pDie.textContent = "d20";
-        pDie.classList.remove("crit");
-        document.getElementById("enemyDie").textContent = "?";
+        pDie.classList.remove("crit", "fumble");
+        eDie.textContent = "?";
+        eDie.classList.remove("crit", "fumble");
+
         setCombatButtonsDisabled(false);
         document.getElementById("btnPotionDice").textContent = "🧪 Зелье (" + potionsLeft + ")";
-        document.getElementById("combatBanter").textContent =
-          "Ваня держит стойку. Выбери атаку, вдохновлённый выпад, парирование или зелье.";
+
+        const banterEl = document.getElementById("combatBanter");
+        banterEl.classList.remove("fumble", "phase2");
+        banterEl.textContent = currentEnemy.isBoss
+          ? "Финальный бой! На 50% HP Злой Колдун перейдёт во 2-ю фазу — береги Вдохновение и зелья."
+          : "Ваня держит стойку. Выбери атаку, вдохновлённый выпад, парирование или зелье.";
         document.getElementById("combatLog").textContent =
           "У Вани в руке меч! Бросай d20 или используй приём.";
         updateCombatLabels();
@@ -1522,11 +1577,12 @@ game_html = """
         if (!currentEnemy) return;
         let h = "";
         for (let i = 0; i < 3; i++) h += i < state.lives ? "❤️" : "🖤";
+        const phaseTag = currentEnemy.isBoss ? (currentEnemy.phaseTwo ? " [ФАЗА II]" : " [ФАЗА I]") : "";
         document.getElementById("combatStatusHp").textContent =
-          "Враг HP: " + Math.max(0, currentEnemy.hp) + "/" + currentEnemy.maxHp + " | Жизни: " + h;
+          "Враг HP: " + Math.max(0, currentEnemy.hp) + "/" + currentEnemy.maxHp + phaseTag + " | Жизни: " + h;
         document.getElementById("combatHeroHpLabel").textContent = "Ваня: " + Math.max(0, state.hp) + " HP";
         document.getElementById("combatEnemyHpLabel").textContent =
-          currentEnemy.name + ": " + Math.max(0, currentEnemy.hp) + " HP";
+          currentEnemy.name + phaseTag + ": " + Math.max(0, currentEnemy.hp) + " HP";
         updateHud();
       }
 
@@ -1535,6 +1591,23 @@ game_html = """
         document.getElementById("btnLungeDice").disabled = dis || state.inspiration <= 0;
         document.getElementById("btnParryDice").disabled = dis;
         document.getElementById("btnPotionDice").disabled = dis || potionsLeft <= 0;
+      }
+
+      function checkBossPhaseShift() {
+        if (!currentEnemy || !currentEnemy.isBoss || currentEnemy.phaseTwo) return "";
+        if (currentEnemy.hp > 0 && currentEnemy.hp <= Math.floor(currentEnemy.maxHp * 0.5)) {
+          currentEnemy.phaseTwo = true;
+          currentEnemy.atk += 5;
+          MusicEngine.sfx("phase2");
+          document.getElementById("combatPortraitStage").classList.add("boss-enraged");
+          const banterEl = document.getElementById("combatBanter");
+          banterEl.classList.remove("fumble");
+          banterEl.classList.add("phase2");
+          banterEl.textContent =
+            "ФАЗА II! Злой Колдун вспыхивает тёмным пламенем и усиливает атаки (+5 к урону)!";
+          return " 🔥 Колдун переходит во 2-ю фазу! ";
+        }
+        return "";
       }
 
       function enemyTurn(damageReductionFactor, extraLogPrefix) {
@@ -1581,18 +1654,21 @@ game_html = """
           return false;
         }
 
-        if (eDmg <= 6) {
-          MusicEngine.sfx("heal");
-          document.getElementById("combatBanter").textContent =
-            "Отличный контроль дистанции: враг едва задел Ваню (" + eDmg + " урона).";
-        } else if (eRoll >= 17) {
-          MusicEngine.sfx("hurt");
-          document.getElementById("combatBanter").textContent =
-            "Тяжёлый удар врага (d20 = " + eRoll + ") — время для парирования или зелья!";
-        } else {
-          MusicEngine.sfx("hit");
-          document.getElementById("combatBanter").textContent =
-            "Размен ударами продолжается: враг выбросил " + eRoll + ".";
+        const banterEl = document.getElementById("combatBanter");
+        if (!banterEl.classList.contains("fumble") && !banterEl.classList.contains("phase2")) {
+          if (eDmg <= 6) {
+            MusicEngine.sfx("heal");
+            banterEl.textContent =
+              "Отличный контроль дистанции: враг едва задел Ваню (" + eDmg + " урона).";
+          } else if (eRoll >= 17) {
+            MusicEngine.sfx("hurt");
+            banterEl.textContent =
+              "Тяжёлый удар врага (d20 = " + eRoll + ") — время для парирования или зелья!";
+          } else {
+            MusicEngine.sfx("hit");
+            banterEl.textContent =
+              "Размен ударами продолжается: враг выбросил " + eRoll + ".";
+          }
         }
 
         document.getElementById("combatLog").textContent =
@@ -1617,7 +1693,7 @@ game_html = """
 
         const pDieEl = document.getElementById("playerDie");
         const eDieEl = document.getElementById("enemyDie");
-        pDieEl.classList.remove("crit");
+        pDieEl.classList.remove("crit", "fumble");
         pDieEl.classList.add("rolling");
         eDieEl.classList.add("rolling");
 
@@ -1626,7 +1702,7 @@ game_html = """
           pDieEl.textContent = Math.floor(Math.random() * 20) + 1;
           eDieEl.textContent = Math.floor(Math.random() * 20) + 1;
           ticks++;
-          if (ticks >= 9) {
+          if (ticks >= 10) {
             clearInterval(timer);
             pDieEl.classList.remove("rolling");
             eDieEl.classList.remove("rolling");
@@ -1636,38 +1712,51 @@ game_html = """
             pDieEl.textContent = pRoll;
 
             const isCrit = pRoll === 20;
+            const isFumble = pRoll === 1 && !isLunge;
+            const isLowRoll = pRoll >= 2 && pRoll <= 4;
+
+            const banterEl = document.getElementById("combatBanter");
+            banterEl.classList.remove("fumble", "phase2");
+
             if (isCrit) {
               pDieEl.classList.add("crit");
               MusicEngine.sfx("crit");
               state.inspiration = Math.min(2, state.inspiration + 1);
-              document.getElementById("combatBanter").textContent =
-                CRIT_QUOTES[Math.floor(Math.random() * CRIT_QUOTES.length)];
+              banterEl.textContent = CRIT_QUOTES[Math.floor(Math.random() * CRIT_QUOTES.length)];
+            } else if (isFumble) {
+              pDieEl.classList.add("fumble");
+              MusicEngine.sfx("miss");
+              banterEl.classList.add("fumble");
+              banterEl.textContent = FUMBLE_QUOTES[Math.floor(Math.random() * FUMBLE_QUOTES.length)];
+            } else if (isLowRoll) {
+              MusicEngine.sfx("miss");
+              banterEl.classList.add("fumble");
+              banterEl.textContent = LOW_ROLL_QUOTES[Math.floor(Math.random() * LOW_ROLL_QUOTES.length)];
             } else if (pRoll >= 14) {
               state.inspiration = Math.min(2, state.inspiration + 1);
-              document.getElementById("combatBanter").textContent =
-                "Уверенный бросок (" + pRoll + ")! Ваня набирает +1 Вдохновение.";
-            } else if (pRoll <= 4) {
-              document.getElementById("combatBanter").textContent =
-                "Неровный бросок (" + pRoll + ") — стоит прикрыться или дождаться удачного момента.";
+              banterEl.textContent = "Уверенный бросок (" + pRoll + ")! Ваня набирает +1 Вдохновение.";
             } else {
-              document.getElementById("combatBanter").textContent =
-                "Клинок Вани находит брешь в защите (" + pRoll + ").";
+              banterEl.textContent = "Клинок Вани находит брешь в защите (" + pRoll + ").";
             }
 
-            let pDmg = Math.max(4, Math.floor(pRoll * 0.95) + state.atkBonus + parryBonusNext + (isLunge ? 6 : 0));
+            let pDmg = Math.max(2, Math.floor(pRoll * 0.95) + state.atkBonus + parryBonusNext + (isLunge ? 6 : 0));
             if (isCrit) pDmg = Math.round(pDmg * 1.8) + 4;
-            else if (pRoll === 1) pDmg = 3;
+            else if (isFumble) pDmg = 2;
             parryBonusNext = 0;
 
             currentEnemy.hp -= pDmg;
+            const phaseNote = checkBossPhaseShift();
             updateCombatLabels();
 
             if (currentEnemy.hp <= 0) {
               MusicEngine.sfx("victory");
-              document.getElementById("combatBanter").textContent =
-                "Победа в свалке! Путь дальше открыт.";
+              banterEl.classList.remove("fumble", "phase2");
+              banterEl.textContent = currentEnemy.isBoss
+                ? "Злой Колдун повержен! Путь к Артёму свободен!"
+                : "Победа в схватке! Путь дальше открыт.";
               document.getElementById("combatLog").textContent =
-                (isCrit ? "🌟 КРИТ 20! " : "🎲 ") + "Ваня выбросил " + pRoll + " (урон " + pDmg + ") и победил: " + currentEnemy.name + "!";
+                (isCrit ? "🌟 КРИТ 20! " : (isLunge ? "⚡ Выпад! " : "🎲 ")) +
+                "Ваня выбросил " + pRoll + " (урон " + pDmg + ") и победил: " + currentEnemy.name + "!";
               state[currentEnemy.flag] = true;
               state.atkBonus += 1;
               state.inspiration = Math.min(2, state.inspiration + 1);
@@ -1679,15 +1768,17 @@ game_html = """
                 updateHud();
                 setLog("Враг повержен! " + LOCATIONS[state.loc].goal);
                 focusCanvas();
-              }, 1050);
+              }, 1100);
               return;
             }
 
-            const prefix = (isCrit ? "🌟 КРИТ 20! " : (isLunge ? "⚡ Выпад! " : "🎲 ")) +
-              "Ваня ударил на " + pDmg + " HP. ";
+            const tag = isCrit
+              ? "🌟 КРИТ 20! "
+              : (isFumble ? "💨 ПРОМАХ (1)! " : (isLowRoll ? "▫️ Слабый бросок (" + pRoll + "). " : (isLunge ? "⚡ Выпад! " : "🎲 ")));
+            const prefix = tag + "Ваня нанёс " + pDmg + " HP." + phaseNote;
             enemyTurn(1.0, prefix);
           }
-        }, 60);
+        }, 65);
       }
 
       document.getElementById("btnRollDice").addEventListener("click", function() {
@@ -1707,8 +1798,9 @@ game_html = """
         setCombatButtonsDisabled(true);
         MusicEngine.sfx("heal");
         parryBonusNext = 4;
-        document.getElementById("combatBanter").textContent =
-          "Глубокая защита: Ваня гасит часть урона и готовит усиленный ответ.";
+        const banterEl = document.getElementById("combatBanter");
+        banterEl.classList.remove("fumble", "phase2");
+        banterEl.textContent = "Глубокая защита: Ваня гасит часть урона и готовит усиленный ответ.";
         enemyTurn(0.45, "🛡️ Ваня встал в стойку (+4 к след. удару, урон снижен). ");
       });
 
@@ -1722,8 +1814,9 @@ game_html = """
         document.getElementById("btnPotionDice").textContent = "🧪 Зелье (" + potionsLeft + ")";
         state.hp = Math.min(state.maxHp, state.hp + 32);
         updateCombatLabels();
-        document.getElementById("combatBanter").textContent =
-          "Целебное зелье возвращает силы (+32 HP)!";
+        const banterEl = document.getElementById("combatBanter");
+        banterEl.classList.remove("fumble", "phase2");
+        banterEl.textContent = "Целебное зелье возвращает силы (+32 HP)!";
         enemyTurn(1.0, "🧪 Ваня выпил зелье (+32 HP). ");
       });
 
@@ -2075,9 +2168,9 @@ game_html = """
             triggerEnemyCutscene("sorcerer", {
               name: "Злой Колдун",
               type: "sorcerer",
-              hp: 118,
-              maxHp: 118,
-              atk: 18,
+              hp: 130,
+              maxHp: 130,
+              atk: 17,
               flag: "sorcererDefeated"
             });
             return;
@@ -2230,6 +2323,37 @@ game_html = """
         rect(gx, gy, 18, 16, "S");
         rect(gx + 3, gy + 3, 12, 10, "s");
         rect(gx + 6, gy + 5, 6, 6, used ? "k" : (phase % 2 === 0 ? "cr" : "cr2"));
+      }
+
+      // Атмосферные эффекты частиц поверх локаций
+      function drawMapParticles(loc, t) {
+        for (let i = 0; i < 14; i++) {
+          let px = 0;
+          let py = 0;
+          let col = "y";
+          if (loc === "forest") {
+            px = ((i * 39 + Math.floor(t * 18)) % (W - 30)) + 15;
+            py = 36 + ((i * 23 + Math.floor(t * 12)) % 190);
+            col = i % 2 === 0 ? "G" : "y";
+          } else if (loc === "ruins" || loc === "bridge") {
+            px = ((i * 43 + Math.floor(t * 14)) % (W - 30)) + 15;
+            py = 40 + ((i * 19 + Math.floor(t * 9)) % 185);
+            col = i % 2 === 0 ? "c" : "Y";
+          } else if (loc === "crystal" || loc === "labyrinth") {
+            px = ((i * 41 + Math.floor(t * 20)) % (W - 30)) + 15;
+            py = 42 + ((i * 29 + Math.floor(t * 16)) % 180);
+            col = i % 2 === 0 ? "cr2" : "M";
+          } else if (loc === "cavern") {
+            px = ((i * 35 + Math.floor(t * 15)) % (W - 30)) + 15;
+            py = 195 - ((i * 21 + Math.floor(t * 28)) % 145);
+            col = i % 2 === 0 ? "lava2" : "O";
+          } else if (loc === "citadel") {
+            px = ((i * 37 + Math.floor(t * 16)) % (W - 30)) + 15;
+            py = 40 + ((i * 27 + Math.floor(t * 14)) % 185);
+            col = state.sorcererDefeated ? "heart" : (i % 2 === 0 ? "M" : "y");
+          }
+          rect(px, py, 2, 2, col);
+        }
       }
 
       function drawWorld(t) {
@@ -2456,8 +2580,8 @@ game_html = """
             rect(cl[0], cl[1], 16, 22, "S");
             rect(cl[0] + 3, cl[1] + 3, 10, 16, "c");
             rect(cl[0] + 5, cl[1] + 5, 6, 12, "s");
-            rect(cl[0] + 5, cl[1] - 8, 6, 7, phase % 2 === 0 ? "O" : "lava2");
-            rect(cl[0] + 6, cl[1] - 6, 4, 4, "y");
+            rect(cl[0] + 5, cl[1] - 8, 6, 7, state.sorcererDefeated ? "y" : (phase % 2 === 0 ? "O" : "lava2"));
+            rect(cl[0] + 6, cl[1] - 6, 4, 4, "c");
           });
 
           for (let x = 20; x < 330; x++) {
@@ -2501,6 +2625,8 @@ game_html = """
             }
           }
         }
+
+        drawMapParticles(loc, t);
       }
 
       const cutCtx = document.getElementById("cutsceneCanvas").getContext("2d");
@@ -2520,7 +2646,7 @@ game_html = """
             drawDetailedVanyaPortrait(cutCtx, 30, 0, t, true);
           } else if (sc === "vs_enemy") {
             drawDetailedVanyaPortrait(cutCtx, 4, 0, t, true);
-            drawEnemyPortrait(combatEnemyCtx, slide.enemyType, t);
+            drawEnemyPortrait(combatEnemyCtx, slide.enemyType, t, false);
             cutCtx.drawImage(combatEnemyCtx.canvas, 60, 0);
           } else if (sc === "reunion") {
             drawDetailedVanyaPortrait(cutCtx, 8, 0, t, false);
@@ -2540,7 +2666,7 @@ game_html = """
         } else if (activeOverlay === "combat" && currentEnemy) {
           combatHeroCtx.clearRect(0, 0, 64, 64);
           drawDetailedVanyaPortrait(combatHeroCtx, 0, 0, t, true);
-          drawEnemyPortrait(combatEnemyCtx, currentEnemy.type, t);
+          drawEnemyPortrait(combatEnemyCtx, currentEnemy.type, t, Boolean(currentEnemy.phaseTwo));
         }
       }
 
