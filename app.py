@@ -149,6 +149,38 @@ game_html = """
       outline: none;
     }
 
+    .zone-banner {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(18, 22, 38, 0.94);
+      border: 2px solid #e6b85c;
+      box-shadow: 4px 4px 0 #000000;
+      padding: 9px 22px;
+      text-align: center;
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .zone-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0px);
+    }
+    .zone-banner-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffe08a;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .zone-banner-sub {
+      font-size: 12px;
+      color: #d8dff2;
+      margin-top: 3px;
+    }
+
     .overlay {
       position: absolute;
       inset: 0;
@@ -184,16 +216,17 @@ game_html = """
       flex-direction: column;
       align-items: center;
       padding: 24px 36px;
-      background: rgba(13, 10, 18, 0.62);
+      background: rgba(13, 10, 18, 0.68);
       border: 2px solid rgba(230, 184, 92, 0.55);
       box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+      gap: 14px;
     }
     .dnd-crest-line {
       width: min(520px, 74vw);
       height: 4px;
       background: linear-gradient(90deg, transparent, #e6b85c, #fff0b8, #e6b85c, transparent);
       box-shadow: 0 3px 0 #000000;
-      margin: 14px 0 24px 0;
+      margin: 4px 0 8px 0;
       animation: crestPulse 2.4s ease-in-out infinite;
     }
     @keyframes crestPulse {
@@ -227,6 +260,30 @@ game_html = """
           6px 6px 0px #000000,
           0 0 26px rgba(255, 210, 110, 0.75);
       }
+    }
+
+    .difficulty-picker {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+    .diff-btn {
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: bold;
+      font-size: 12px;
+      padding: 8px 14px;
+      background: #171d33;
+      color: #d6deeb;
+      border: 2px solid #6d532b;
+      cursor: pointer;
+    }
+    .diff-btn.active {
+      background: #2b4436;
+      color: #fff3c4;
+      border-color: #ffcd75;
+      box-shadow: 0 0 10px rgba(255, 205, 117, 0.3);
     }
 
     .dnd-btn {
@@ -339,6 +396,7 @@ game_html = """
       background: #14182b;
       border-left: 3px solid #e6b85c;
       padding: 8px 12px;
+      line-height: 1.4;
     }
     .combat-subnote.fumble {
       color: #ff9eb5;
@@ -538,7 +596,7 @@ game_html = """
       <div class="hud-group">
         <span class="stat-pill" id="hpPill">HP: 100/100</span>
         <span class="stat-pill" id="atkPill">БОНУС АТАКИ: +2</span>
-        <span class="stat-pill insp" id="inspPill">ВДОХНОВЕНИЕ: 0/2</span>
+        <span class="stat-pill insp" id="inspPill">ВДОХНОВЕНИЕ: 1/2</span>
         <button class="mini-btn" id="btnAudioToggle" type="button">♪ Звук: ВКЛ</button>
         <button class="mini-btn" id="btnFullscreen" type="button">⛶ Экран</button>
       </div>
@@ -546,6 +604,10 @@ game_html = """
 
     <div class="viewport" id="viewport">
       <canvas id="gameCanvas" width="480" height="270" tabindex="0"></canvas>
+      <div class="zone-banner" id="zoneBanner">
+        <div class="zone-banner-title" id="zoneBannerTitle">1/7: ШЕПЧУЩИЙ ЛЕС</div>
+        <div class="zone-banner-sub" id="zoneBannerSub">Цель локации</div>
+      </div>
       <div class="floating-hint hidden" id="floatingHint"></div>
 
       <!-- ГЛАВНОЕ МЕНЮ С D&D ПЕЙЗАЖЕМ -->
@@ -554,6 +616,10 @@ game_html = """
         <div class="title-content">
           <h1 class="pixel-title">DUNGEONS AND VANYA</h1>
           <div class="dnd-crest-line"></div>
+          <div class="difficulty-picker" role="group" aria-label="Выбор сложности">
+            <button class="diff-btn active" id="diffStory" type="button">🌿 Сюжетный</button>
+            <button class="diff-btn" id="diffHard" type="button">⚔️ Хардкорный d20</button>
+          </div>
           <button class="dnd-btn" id="btnStartGame" type="button">▶ Начать игру</button>
         </div>
       </div>
@@ -577,7 +643,7 @@ game_html = """
                 Пожалован отважному Ване за прохождение семи испытаний и спасение Артёма из цитадели Злого Колдуна. Предъявителю гарантирована вечная нежность и неограниченный запас поцелуев!
               </div>
               <div class="coupon-seal">Печать Гильдии Искателей Приключений • Срок действия: Бесконечность</div>
-              <button class="dnd-btn gold" id="btnDownloadCoupon" type="button">Скачать купон (.JPG)</button>
+              <button class="dnd-btn gold" id="btnDownloadCoupon" type="button">Скачать купон</button>
             </div>
           </div>
           <div style="display: flex; justify-content: flex-end;">
@@ -596,7 +662,7 @@ game_html = """
           <div class="portrait-stage" id="combatPortraitStage">
             <div style="text-align: center;">
               <canvas class="portrait-canvas" id="combatHeroCanvas" width="64" height="64"></canvas>
-              <div style="color: #9be7ff; font-weight: bold; margin-top: 4px;" id="combatHeroHpLabel">Ваня: 100 HP</div>
+              <div style="color: #9be7ff; font-weight: bold; margin-top: 4px;" id="combatHeroHpLabel">Ваня: 115 HP</div>
             </div>
             <div style="font-size: 28px; font-weight: bold; color: #e6b85c;">VS</div>
             <div style="text-align: center;">
@@ -613,7 +679,7 @@ game_html = """
               <button class="dnd-btn" id="btnRollDice" type="button">🎲 Атака (d20)</button>
               <button class="dnd-btn crit-btn" id="btnLungeDice" type="button">⚡ Выпад (Вдохн.)</button>
               <button class="dnd-btn alt" id="btnParryDice" type="button">🛡️ Парировать</button>
-              <button class="dnd-btn heal" id="btnPotionDice" type="button">🧪 Зелье (2)</button>
+              <button class="dnd-btn heal" id="btnPotionDice" type="button">🧪 Зелье (3)</button>
             </div>
             <div class="dice-box">
               <div class="d20 enemy" id="enemyDie">?</div>
@@ -742,6 +808,9 @@ game_html = """
       const atkPill = document.getElementById("atkPill");
       const inspPill = document.getElementById("inspPill");
       const floatingHint = document.getElementById("floatingHint");
+      const zoneBanner = document.getElementById("zoneBanner");
+      const zoneBannerTitle = document.getElementById("zoneBannerTitle");
+      const zoneBannerSub = document.getElementById("zoneBannerSub");
 
       const titleOverlay = document.getElementById("titleOverlay");
       const cutsceneOverlay = document.getElementById("cutsceneOverlay");
@@ -754,6 +823,7 @@ game_html = """
       const W = 480;
       const H = 270;
 
+      // Более мягкая, спокойная фоновая музыка на Web Audio API
       const MusicEngine = (function() {
         let audioCtx = null;
         let enabled = true;
@@ -762,28 +832,28 @@ game_html = """
 
         const themes = {
           menu: [
-            196.00, 293.66, 329.63, 392.00,
-            349.23, 293.66, 261.63, 293.66,
-            220.00, 329.63, 392.00, 440.00,
-            392.00, 329.63, 293.66, 246.94
+            196.00, 246.94, 293.66, 392.00,
+            293.66, 246.94, 220.00, 261.63,
+            196.00, 246.94, 293.66, 329.63,
+            293.66, 246.94, 196.00, 246.94
           ],
           play: [
-            261.63, 392.00, 329.63, 440.00,
-            392.00, 349.23, 329.63, 293.66,
-            246.94, 369.99, 293.66, 392.00,
-            329.63, 293.66, 261.63, 329.63
+            220.00, 261.63, 329.63, 392.00,
+            329.63, 261.63, 246.94, 293.66,
+            196.00, 246.94, 293.66, 392.00,
+            329.63, 293.66, 261.63, 220.00
           ],
           combat: [
-            164.81, 196.00, 220.00, 196.00,
-            155.56, 185.00, 207.65, 185.00,
-            146.83, 196.00, 246.94, 220.00,
-            174.61, 164.81, 146.83, 130.81
+            146.83, 174.61, 220.00, 261.63,
+            220.00, 174.61, 164.81, 196.00,
+            146.83, 196.00, 220.00, 246.94,
+            220.00, 196.00, 174.61, 146.83
           ],
           victory: [
+            261.63, 329.63, 392.00, 523.25,
+            493.88, 392.00, 329.63, 392.00,
             293.66, 369.99, 440.00, 587.33,
-            523.25, 440.00, 493.88, 587.33,
-            440.00, 369.99, 440.00, 587.33,
-            659.25, 587.33, 440.00, 587.33
+            523.25, 392.00, 329.63, 261.63
           ]
         };
 
@@ -804,18 +874,18 @@ game_html = """
           const now = audioCtx.currentTime;
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = mode === "combat" ? "square" : (mode === "victory" ? "triangle" : "sine");
+          osc.type = "sine";
           osc.frequency.setValueAtTime(freq, now);
 
-          const peak = mode === "combat" ? 0.022 : 0.042;
+          const peak = mode === "combat" ? 0.022 : 0.028;
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(peak, now + 0.025);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+          gain.gain.exponentialRampToValueAtTime(peak, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
 
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(now);
-          osc.stop(now + 0.27);
+          osc.stop(now + 0.44);
         }
 
         function sfxNote(freq, dur, type, vol, delay) {
@@ -823,11 +893,11 @@ game_html = """
           const start = audioCtx.currentTime + (delay || 0);
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = type || "triangle";
+          osc.type = type || "sine";
           osc.frequency.setValueAtTime(freq, start);
 
           gain.gain.setValueAtTime(0.0001, start);
-          gain.gain.exponentialRampToValueAtTime(vol || 0.08, start + 0.012);
+          gain.gain.exponentialRampToValueAtTime(vol || 0.06, start + 0.015);
           gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
 
           osc.connect(gain);
@@ -845,7 +915,7 @@ game_html = """
 
         function startLoop() {
           if (timerId) clearInterval(timerId);
-          const intervalMs = currentMode === "combat" ? 195 : 270;
+          const intervalMs = currentMode === "combat" ? 360 : 410;
           timerId = setInterval(tick, intervalMs);
         }
 
@@ -877,47 +947,45 @@ game_html = """
             ensureCtx();
             if (!enabled || !audioCtx) return;
             if (kind === "dice") {
-              sfxNote(340, 0.05, "square", 0.05, 0);
-              sfxNote(420, 0.05, "square", 0.05, 0.05);
-              sfxNote(510, 0.06, "square", 0.05, 0.10);
+              sfxNote(310, 0.06, "sine", 0.04, 0);
+              sfxNote(390, 0.06, "sine", 0.04, 0.06);
+              sfxNote(460, 0.07, "sine", 0.04, 0.12);
             } else if (kind === "hit") {
-              sfxNote(240, 0.09, "sawtooth", 0.08, 0);
-              sfxNote(150, 0.11, "triangle", 0.08, 0.04);
+              sfxNote(220, 0.10, "triangle", 0.06, 0);
+              sfxNote(165, 0.12, "sine", 0.06, 0.05);
             } else if (kind === "miss") {
-              sfxNote(210, 0.07, "sine", 0.06, 0);
-              sfxNote(155, 0.11, "sine", 0.05, 0.06);
+              sfxNote(200, 0.08, "sine", 0.05, 0);
+              sfxNote(150, 0.11, "sine", 0.04, 0.06);
             } else if (kind === "crit") {
-              sfxNote(523.25, 0.08, "triangle", 0.10, 0);
-              sfxNote(659.25, 0.08, "triangle", 0.10, 0.06);
-              sfxNote(783.99, 0.10, "triangle", 0.11, 0.12);
-              sfxNote(1046.50, 0.18, "sine", 0.10, 0.18);
+              sfxNote(523.25, 0.09, "triangle", 0.08, 0);
+              sfxNote(659.25, 0.09, "triangle", 0.08, 0.07);
+              sfxNote(783.99, 0.14, "sine", 0.08, 0.14);
             } else if (kind === "hurt") {
-              sfxNote(180, 0.12, "sawtooth", 0.08, 0);
-              sfxNote(110, 0.16, "sawtooth", 0.08, 0.07);
+              sfxNote(175, 0.12, "triangle", 0.06, 0);
+              sfxNote(123.47, 0.16, "sine", 0.06, 0.07);
             } else if (kind === "heal") {
-              sfxNote(440, 0.09, "sine", 0.07, 0);
-              sfxNote(554.37, 0.09, "sine", 0.07, 0.07);
-              sfxNote(659.25, 0.14, "sine", 0.08, 0.14);
+              sfxNote(440, 0.10, "sine", 0.06, 0);
+              sfxNote(554.37, 0.10, "sine", 0.06, 0.08);
+              sfxNote(659.25, 0.15, "sine", 0.07, 0.16);
             } else if (kind === "chest") {
-              sfxNote(392.00, 0.08, "triangle", 0.08, 0);
-              sfxNote(493.88, 0.08, "triangle", 0.08, 0.07);
-              sfxNote(587.33, 0.14, "triangle", 0.09, 0.14);
+              sfxNote(392.00, 0.09, "sine", 0.06, 0);
+              sfxNote(493.88, 0.09, "sine", 0.06, 0.08);
+              sfxNote(587.33, 0.16, "sine", 0.07, 0.16);
             } else if (kind === "puzzleOk") {
-              sfxNote(523.25, 0.08, "triangle", 0.08, 0);
-              sfxNote(659.25, 0.08, "triangle", 0.08, 0.08);
-              sfxNote(783.99, 0.16, "triangle", 0.09, 0.16);
+              sfxNote(523.25, 0.09, "sine", 0.07, 0);
+              sfxNote(659.25, 0.09, "sine", 0.07, 0.08);
+              sfxNote(783.99, 0.18, "sine", 0.08, 0.16);
             } else if (kind === "puzzleErr") {
-              sfxNote(220, 0.11, "sawtooth", 0.06, 0);
-              sfxNote(174.61, 0.15, "sawtooth", 0.06, 0.09);
+              sfxNote(220, 0.10, "sine", 0.05, 0);
+              sfxNote(174.61, 0.14, "sine", 0.05, 0.09);
             } else if (kind === "phase2") {
-              sfxNote(130.81, 0.14, "sawtooth", 0.09, 0);
-              sfxNote(196.00, 0.14, "sawtooth", 0.09, 0.11);
-              sfxNote(277.18, 0.20, "sawtooth", 0.10, 0.22);
+              sfxNote(146.83, 0.14, "triangle", 0.07, 0);
+              sfxNote(220.00, 0.16, "sine", 0.07, 0.11);
             } else if (kind === "victory") {
-              sfxNote(523.25, 0.10, "triangle", 0.09, 0);
-              sfxNote(659.25, 0.10, "triangle", 0.09, 0.09);
-              sfxNote(783.99, 0.10, "triangle", 0.09, 0.18);
-              sfxNote(1046.50, 0.25, "triangle", 0.11, 0.27);
+              sfxNote(523.25, 0.11, "sine", 0.08, 0);
+              sfxNote(659.25, 0.11, "sine", 0.08, 0.10);
+              sfxNote(783.99, 0.11, "sine", 0.08, 0.20);
+              sfxNote(1046.50, 0.28, "sine", 0.09, 0.30);
             }
           }
         };
@@ -928,6 +996,41 @@ game_html = """
         const on = MusicEngine.toggle();
         btnAudioToggle.textContent = on ? "♪ Звук: ВКЛ" : "♪ Звук: ВЫКЛ";
         focusCanvas();
+      });
+
+      const DIFFICULTY_CONFIG = {
+        story: {
+          label: "Сюжетный",
+          maxHp: 115,
+          potions: 3,
+          enemyAtkDelta: -2
+        },
+        hard: {
+          label: "Хардкорный d20",
+          maxHp: 95,
+          potions: 2,
+          enemyAtkDelta: 3
+        }
+      };
+
+      let selectedDifficulty = "story";
+
+      const diffStoryBtn = document.getElementById("diffStory");
+      const diffHardBtn = document.getElementById("diffHard");
+
+      function setDifficultyUi(mode) {
+        selectedDifficulty = mode;
+        diffStoryBtn.classList.toggle("active", mode === "story");
+        diffHardBtn.classList.toggle("active", mode === "hard");
+      }
+
+      diffStoryBtn.addEventListener("click", function() {
+        MusicEngine.kick();
+        setDifficultyUi("story");
+      });
+      diffHardBtn.addEventListener("click", function() {
+        MusicEngine.kick();
+        setDifficultyUi("hard");
       });
 
       const PAL = {
@@ -979,6 +1082,37 @@ game_html = """
         }
       };
 
+      const ENEMY_REACTIONS = {
+        goblin: {
+          lunge: "Гоблин ойкает: «Эй, слишком быстро! Куда так летишь?!»",
+          parry: "Гоблин злится: «Хватит выставлять железяку перед носом!»",
+          potion: "Гоблин ухмыляется: «Пей-пей, всё равно догоню!»",
+          crit: "Гоблин отлетает: «Ай-яй-яй, меткий у тебя удар!»",
+          fumble: "Гоблин хохочет: «Мимо, мимо! Смотри под ноги!»"
+        },
+        skeleton: {
+          lunge: "Кости Скелета-Стража глухо звякают от стремительного выпада.",
+          parry: "Секира Стража скрежещет о стойку Вани: «Твёрдая оборона...»",
+          potion: "Глазницы Стража вспыхивают красным при виде зелья.",
+          crit: "Скелет-Страж содрогается от сокрушительного удара!",
+          fumble: "Скелет-Страж молчаливо выжидает после промаха Вани."
+        },
+        demon: {
+          lunge: "Огненный Демон шипит: «Острый клинок режет даже жар!»",
+          parry: "Искры гаснут о защитную стойку Вани: «Неплохая выучка!»",
+          potion: "Демон рычит: «Пламя не погасить одними глотками!»",
+          crit: "Пламя Демона вздрагивает от критического удара Вани!",
+          fumble: "Демон усмехается: «Жар сбивает прицел, смертный?»"
+        },
+        sorcerer: {
+          lunge: "Злой Колдун морщится: «Дерзкий выпад... но магия глубже!»",
+          parry: "Посох Колдуна бьётся о стойку Вани: «Ты упрямее, чем я думал.»",
+          potion: "Колдун хмурится: «Зелья лишь оттягивают неизбежное!»",
+          crit: "Мантия Колдуна развевается от сокрушительного крита!",
+          fumble: "Колдун смеётся: «Оступился — и это твой конец!»"
+        }
+      };
+
       const CRIT_QUOTES = [
         "КРИТИЧЕСКИЙ УДАР (20)! Ваня вкладывает всю силу в точный выпад — очки блестят, клинок поёт!",
         "НАТУРАЛЬНАЯ ДВАДЦАТКА! Блестящий расчёт и молниеносный удар прямо в слабую точку врага!",
@@ -1023,10 +1157,23 @@ game_html = """
       let isRolling = false;
       let parryBonusNext = 0;
       let lungeReductionNext = 1.0;
-      let potionsLeft = 2;
+      let potionsLeft = 3;
       let currentRiddleIdx = 0;
       let crystalSeq = [];
       let leverStates = [false, true, false, true, false];
+      let bannerTimerId = null;
+
+      function showZoneBanner(locKey) {
+        const info = LOCATIONS[locKey];
+        if (!info || !zoneBanner) return;
+        zoneBannerTitle.textContent = info.name;
+        zoneBannerSub.textContent = info.goal;
+        zoneBanner.classList.add("show");
+        if (bannerTimerId) clearTimeout(bannerTimerId);
+        bannerTimerId = setTimeout(function() {
+          zoneBanner.classList.remove("show");
+        }, 2300);
+      }
 
       function renderProgressTrack() {
         if (!progressTrack || !state) return;
@@ -1072,13 +1219,16 @@ game_html = """
       }
 
       function resetGame() {
+        const cfg = DIFFICULTY_CONFIG[selectedDifficulty] || DIFFICULTY_CONFIG.story;
+        potionsLeft = cfg.potions;
         state = {
+          difficulty: selectedDifficulty,
           loc: "forest",
           px: 34,
           py: 120,
           lives: 3,
-          hp: 100,
-          maxHp: 100,
+          hp: cfg.maxHp,
+          maxHp: cfg.maxHp,
           atkBonus: 2,
           inspiration: 1,
           animTime: 0,
@@ -1519,7 +1669,8 @@ game_html = """
         ], function() {
           activeOverlay = "play";
           updateHud();
-          setLog("Цель: " + LOCATIONS[state.loc].goal);
+          showZoneBanner(state.loc);
+          setLog("Режим: " + DIFFICULTY_CONFIG[state.difficulty].label + ". Цель: " + LOCATIONS[state.loc].goal);
           focusCanvas();
         });
       });
@@ -1527,6 +1678,10 @@ game_html = """
       function triggerEnemyCutscene(enemyType, enemyConfig) {
         MusicEngine.sfx("dice");
         const info = ENEMY_THREATS[enemyType];
+        const cfg = DIFFICULTY_CONFIG[state.difficulty] || DIFFICULTY_CONFIG.story;
+        const adjusted = Object.assign({}, enemyConfig, {
+          atk: Math.max(4, enemyConfig.atk + cfg.enemyAtkDelta)
+        });
         startCutscene([
           {
             title: info.title,
@@ -1535,18 +1690,25 @@ game_html = """
             text: info.text
           }
         ], function() {
-          openCombat(enemyConfig);
+          openCombat(adjusted);
         });
       }
 
+      function getEnemyReaction(kind) {
+        if (!currentEnemy) return "";
+        const bank = ENEMY_REACTIONS[currentEnemy.type];
+        return (bank && bank[kind]) ? " " + bank[kind] : "";
+      }
+
       function openCombat(enemyConfig) {
+        const cfg = DIFFICULTY_CONFIG[state.difficulty] || DIFFICULTY_CONFIG.story;
         currentEnemy = Object.assign({}, enemyConfig, {
           isBoss: enemyConfig.type === "sorcerer",
           phaseTwo: false
         });
         parryBonusNext = 0;
         lungeReductionNext = 1.0;
-        potionsLeft = 2;
+        potionsLeft = cfg.potions;
         activeOverlay = "combat";
         updateHud();
         combatOverlay.classList.remove("hidden");
@@ -1615,7 +1777,7 @@ game_html = """
         const eRoll = Math.floor(Math.random() * 20) + 1;
         eDieEl.textContent = eRoll;
 
-        let eDmg = Math.max(7, Math.floor(eRoll * 0.9) + currentEnemy.atk);
+        let eDmg = Math.max(6, Math.floor(eRoll * 0.9) + currentEnemy.atk);
         if (eRoll === 20) eDmg += 8;
         if (eRoll === 1) eDmg = 4;
         eDmg = Math.max(2, Math.round(eDmg * damageReductionFactor * lungeReductionNext));
@@ -1722,16 +1884,23 @@ game_html = """
               pDieEl.classList.add("crit");
               MusicEngine.sfx("crit");
               state.inspiration = Math.min(2, state.inspiration + 1);
-              banterEl.textContent = CRIT_QUOTES[Math.floor(Math.random() * CRIT_QUOTES.length)];
+              banterEl.textContent =
+                CRIT_QUOTES[Math.floor(Math.random() * CRIT_QUOTES.length)] + getEnemyReaction("crit");
             } else if (isFumble) {
               pDieEl.classList.add("fumble");
               MusicEngine.sfx("miss");
               banterEl.classList.add("fumble");
-              banterEl.textContent = FUMBLE_QUOTES[Math.floor(Math.random() * FUMBLE_QUOTES.length)];
+              banterEl.textContent =
+                FUMBLE_QUOTES[Math.floor(Math.random() * FUMBLE_QUOTES.length)] + getEnemyReaction("fumble");
             } else if (isLowRoll) {
               MusicEngine.sfx("miss");
               banterEl.classList.add("fumble");
-              banterEl.textContent = LOW_ROLL_QUOTES[Math.floor(Math.random() * LOW_ROLL_QUOTES.length)];
+              banterEl.textContent =
+                LOW_ROLL_QUOTES[Math.floor(Math.random() * LOW_ROLL_QUOTES.length)];
+            } else if (isLunge) {
+              state.inspiration = Math.min(2, state.inspiration + 1);
+              banterEl.textContent =
+                "Мощный выпад (" + pRoll + ") снижает ответ врага на этот ход!" + getEnemyReaction("lunge");
             } else if (pRoll >= 14) {
               state.inspiration = Math.min(2, state.inspiration + 1);
               banterEl.textContent = "Уверенный бросок (" + pRoll + ")! Ваня набирает +1 Вдохновение.";
@@ -1800,7 +1969,8 @@ game_html = """
         parryBonusNext = 4;
         const banterEl = document.getElementById("combatBanter");
         banterEl.classList.remove("fumble", "phase2");
-        banterEl.textContent = "Глубокая защита: Ваня гасит часть урона и готовит усиленный ответ.";
+        banterEl.textContent =
+          "Глубокая защита: Ваня гасит часть урона и готовит усиленный ответ." + getEnemyReaction("parry");
         enemyTurn(0.45, "🛡️ Ваня встал в стойку (+4 к след. удару, урон снижен). ");
       });
 
@@ -1816,7 +1986,8 @@ game_html = """
         updateCombatLabels();
         const banterEl = document.getElementById("combatBanter");
         banterEl.classList.remove("fumble", "phase2");
-        banterEl.textContent = "Целебное зелье возвращает силы (+32 HP)!";
+        banterEl.textContent =
+          "Целебное зелье возвращает силы (+32 HP)!" + getEnemyReaction("potion");
         enemyTurn(1.0, "🧪 Ваня выпил зелье (+32 HP). ");
       });
 
@@ -2189,7 +2360,7 @@ game_html = """
                 title: "ФИНАЛ: ПОЦЕЛУЙ И ПОДАРОК ❤️",
                 scene: "kiss",
                 showCoupon: true,
-                text: "Ваня и Артём целуют друг друга! Ваня получает купон на бесконечное количество поцелуев и может скачать его в формате JPG."
+                text: "Ваня и Артём целуют друг друга! Ваня получает купон на бесконечное количество поцелуев и может скачать его."
               }
             ], function() {
               resetGame();
@@ -2242,6 +2413,7 @@ game_html = """
           state.py = 120;
           MusicEngine.sfx("chest");
           updateHud();
+          showZoneBanner(state.loc);
           setLog(LOCATIONS[state.loc].name + " — " + LOCATIONS[state.loc].goal);
         }
       }
@@ -2325,7 +2497,6 @@ game_html = """
         rect(gx + 6, gy + 5, 6, 6, used ? "k" : (phase % 2 === 0 ? "cr" : "cr2"));
       }
 
-      // Атмосферные эффекты частиц поверх локаций
       function drawMapParticles(loc, t) {
         for (let i = 0; i < 14; i++) {
           let px = 0;
