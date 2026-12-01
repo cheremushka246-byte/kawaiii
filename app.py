@@ -409,7 +409,7 @@ game_html = """
       </div>
       <div class="hud-group">
         <span class="stat-pill" id="hpPill">HP: 100/100</span>
-        <span class="stat-pill" id="atkPill">БОНУС АТАКИ: +1</span>
+        <span class="stat-pill" id="atkPill">БОНУС АТАКИ: +2</span>
         <button class="mini-btn" id="btnFullscreen" type="button">⛶ Экран</button>
       </div>
     </div>
@@ -453,7 +453,7 @@ game_html = """
         <div class="scene-card">
           <div class="scene-header">
             <span id="combatEnemyName">СХВАТКА</span>
-            <span id="combatStatusHp">Враг HP: 58/58 | Жизни: ❤️❤️❤️</span>
+            <span id="combatStatusHp">Враг HP: 46/46 | Жизни: ❤️❤️❤️</span>
           </div>
           <div class="portrait-stage">
             <div style="text-align: center;">
@@ -463,7 +463,7 @@ game_html = """
             <div style="font-size: 28px; font-weight: bold; color: #e6b85c;">VS</div>
             <div style="text-align: center;">
               <canvas class="portrait-canvas" id="combatEnemyCanvas" width="64" height="64"></canvas>
-              <div style="color: #ff7597; font-weight: bold; margin-top: 4px;" id="combatEnemyHpLabel">Враг: 58 HP</div>
+              <div style="color: #ff7597; font-weight: bold; margin-top: 4px;" id="combatEnemyHpLabel">Враг: 46 HP</div>
             </div>
           </div>
           <div class="dice-arena">
@@ -487,6 +487,24 @@ game_html = """
         </div>
       </div>
 
+      <!-- СВЯТИЛИЩЕ УЛУЧШЕНИЙ -->
+      <div class="overlay hidden" id="shrineOverlay">
+        <div class="scene-card">
+          <div class="scene-header">
+            <span>АЛТАРЬ ВЫБОРА</span>
+            <span>ОДНО УЛУЧШЕНИЕ</span>
+          </div>
+          <div class="dialogue-box" id="shrineText">
+            Древний алтарь откликается на прикосновение. Выбери одно улучшение для дальнейшего пути.
+          </div>
+          <div class="puzzle-row">
+            <button class="dnd-btn" id="shrineAtk" type="button">Заточка клинка (+2 к атаке)</button>
+            <button class="dnd-btn heal" id="shrineHp" type="button">Крепкий панцирь (+25 макс. HP и лечение)</button>
+            <button class="dnd-btn alt" id="shrineFocus" type="button">Стойка сосредоточения (+1 к атаке и +15 HP)</button>
+          </div>
+        </div>
+      </div>
+
       <!-- ЗАГАДКИ ГОЛЕМА -->
       <div class="overlay hidden" id="riddleOverlay">
         <div class="scene-card">
@@ -499,45 +517,45 @@ game_html = """
         </div>
       </div>
 
-      <!-- СЛОЖНАЯ ГОЛОВОЛОМКА 1: АЛТАРЬ 5 СТИХИЙ -->
+      <!-- ГОЛОВОЛОМКА 1: АЛТАРЬ ШИФРА (без эмодзи и без прямой подсказки) -->
       <div class="overlay hidden" id="crystalPuzzleOverlay">
         <div class="scene-card">
           <div class="scene-header">
-            <span>💎 АЛТАРЬ ПЯТИ СТИХИЙ</span>
+            <span>АЛТАРЬ ПЯТИ РУН</span>
             <span id="crystalProgress">Выбрано: 0 / 5</span>
           </div>
           <div class="dialogue-box" id="crystalPrompt">
-            Подсказка на каменной плите: «Сначала то, что рождает искру; затем то, что гасит её; после — то, на чём стоит берег; следом — то, что гонит облака; в конце — то, что венчает небо». Враг не скажет, какой шаг неверен — проверь цепь целиком.
+            Надпись гласит: «Счёт идёт от края к центру с разницей в два шага: первый знак стоит у левого края, второй — на три правее него, третий — у самого правого края, четвёртый — между первым и вторым, пятый — между вторым и третьим». В ряду слева направо: [1: Алый, 2: Лазурный, 3: Изумрудный, 4: Янтарный, 5: Фиолетовый].
           </div>
           <div class="puzzle-row">
-            <button class="dnd-btn" id="crysFire" type="button">🔥 Пламя</button>
-            <button class="dnd-btn alt" id="crysWater" type="button">💧 Вода</button>
-            <button class="dnd-btn heal" id="crysEarth" type="button">🪨 Камень</button>
-            <button class="dnd-btn" id="crysWind" type="button" style="background:#3e2c6b;">💨 Ветер</button>
-            <button class="dnd-btn" id="crysStorm" type="button" style="background:#7a5418;">⚡ Гроза</button>
-            <button class="dnd-btn alt" id="crysCheck" type="button">✦ Активировать</button>
-            <button class="dnd-btn" id="crysClear" type="button">↺ Сброс</button>
+            <button class="dnd-btn" id="crys1" type="button">1. Алый</button>
+            <button class="dnd-btn alt" id="crys2" type="button">2. Лазурный</button>
+            <button class="dnd-btn heal" id="crys3" type="button">3. Изумрудный</button>
+            <button class="dnd-btn" id="crys4" type="button" style="background:#7a5418;">4. Янтарный</button>
+            <button class="dnd-btn" id="crys5" type="button" style="background:#4b2863;">5. Фиолетовый</button>
+            <button class="dnd-btn alt" id="crysCheck" type="button">Проверить</button>
+            <button class="dnd-btn" id="crysClear" type="button">Сброс</button>
           </div>
         </div>
       </div>
 
-      <!-- СЛОЖНАЯ ГОЛОВОЛОМКА 2: ПЯТЬ СВЯЗАННЫХ РУН -->
+      <!-- ГОЛОВОЛОМКА 2: ПЯТЬ СВЯЗАННЫХ РЫЧАГОВ -->
       <div class="overlay hidden" id="leverPuzzleOverlay">
         <div class="scene-card">
           <div class="scene-header">
-            <span>⚙️ ЗАМОК ПЯТИ РУН</span>
-            <span id="leverHeaderStatus">Сложная связка</span>
+            <span>МЕХАНИЗМ ПЯТИ РЫЧАГОВ</span>
+            <span id="leverHeaderStatus">Связанный механизм</span>
           </div>
           <div class="dialogue-box" id="leverStateText">
-            Подсказка гравировки: каждая руна меняет своё состояние; руны 2 и 4 при нажатии переворачивают соседнюю левую (1 и 3); руна 5 дополнительно переворачивает руну 1. Цель: все 5 рун должны смотреть ВВЕРХ.
+            Каждый рычаг меняет своё состояние; рычаги 2 и 4 при нажатии переворачивают соседний левый (1 и 3); рычаг 5 дополнительно переворачивает рычаг 1. Цель: все 5 рычагов должны смотреть ВВЕРХ.
           </div>
           <div class="puzzle-row">
-            <button class="dnd-btn alt" id="levBtn1" type="button">Руна 1: ВНИЗ</button>
-            <button class="dnd-btn alt" id="levBtn2" type="button">Руна 2: ВВЕРХ</button>
-            <button class="dnd-btn alt" id="levBtn3" type="button">Руна 3: ВНИЗ</button>
-            <button class="dnd-btn alt" id="levBtn4" type="button">Руна 4: ВВЕРХ</button>
-            <button class="dnd-btn alt" id="levBtn5" type="button">Руна 5: ВНИЗ</button>
-            <button class="dnd-btn" id="levConfirm" type="button">🔓 Проверить</button>
+            <button class="dnd-btn alt" id="levBtn1" type="button">Рычаг 1: ВНИЗ</button>
+            <button class="dnd-btn alt" id="levBtn2" type="button">Рычаг 2: ВВЕРХ</button>
+            <button class="dnd-btn alt" id="levBtn3" type="button">Рычаг 3: ВНИЗ</button>
+            <button class="dnd-btn alt" id="levBtn4" type="button">Рычаг 4: ВВЕРХ</button>
+            <button class="dnd-btn alt" id="levBtn5" type="button">Рычаг 5: ВНИЗ</button>
+            <button class="dnd-btn" id="levConfirm" type="button">Проверить</button>
           </div>
         </div>
       </div>
@@ -582,6 +600,7 @@ game_html = """
       const titleOverlay = document.getElementById("titleOverlay");
       const cutsceneOverlay = document.getElementById("cutsceneOverlay");
       const combatOverlay = document.getElementById("combatOverlay");
+      const shrineOverlay = document.getElementById("shrineOverlay");
       const riddleOverlay = document.getElementById("riddleOverlay");
       const crystalPuzzleOverlay = document.getElementById("crystalPuzzleOverlay");
       const leverPuzzleOverlay = document.getElementById("leverPuzzleOverlay");
@@ -598,10 +617,10 @@ game_html = """
         r: "#c43648", R: "#8f2232", m: "#833696", M: "#c26ee0",
         b2: "#41a6f6", n: "#382820", lava: "#ff5522", lava2: "#ffaa22",
         cr: "#4fe3c1", cr2: "#a8ffea",
-        // Ваня: плотные короткие волосы без белого пятна + коричневые очки
-        hb: "#c99b63", hbd: "#9c7040", hbt: "#6e4a26",
+        // Ваня: светло-русые волосы сверху и по бокам над ушами, коричневая оправа очков, светлые линзы
+        hb: "#e3c598", hbd: "#b59367",
         sk: "#f2c69b", skd: "#c9966b",
-        gl: "#8c5828", gl2: "#b5773c", glf: "#241916",
+        gl: "#9be7ff", glf: "#8c5828",
         sj: "#565c6e", sjd: "#383d4b", sjl: "#767e94", tie: "#171a24",
         sw: "#e6f2ff",
         // Артём
@@ -683,11 +702,13 @@ game_html = """
           lives: 3,
           hp: 100,
           maxHp: 100,
-          atkBonus: 1,
+          atkBonus: 2,
           animTime: 0,
           isMoving: false,
           chest1Opened: false,
           chest2Opened: false,
+          shrine1Used: false,
+          shrine2Used: false,
           goblinDefeated: false,
           skeletonDefeated: false,
           riddlesSolved: false,
@@ -718,7 +739,7 @@ game_html = """
         focusCanvas();
       });
 
-      // Ваня (64x64): плотные волосы по всей голове и над ушами без белого блика + коричневые очки
+      // Ваня (64x64): светло-русые волосы сверху и по бокам над ушами, коричневая оправа очков, светлые линзы
       function drawDetailedVanyaPortrait(targetCtx, ox, oy, t, withSword) {
         const bob = Math.floor(t * 3) % 2;
         function p(x, y, w, h, col) {
@@ -741,42 +762,36 @@ game_html = """
         p(28, 34, 8, 6, "skd");
         p(29, 34, 6, 5, "sk");
 
-        // Плотные короткие волосы по всей верхней части головы и по бокам над ушами
-        p(20, 8, 24, 8, "hb");
-        for (let hx = 20; hx <= 43; hx += 2) {
-          p(hx, 8, 1, 7, (hx % 4 === 0) ? "hbd" : "hb");
-          p(hx, 13, 1, 3, "hbd");
-        }
-        p(22, 8, 4, 2, "hbt");
-        p(34, 9, 5, 2, "hbt");
-        // Боковые волосы над ушами
-        p(20, 15, 3, 4, "hbd");
-        p(41, 15, 3, 4, "hbd");
-        p(20, 16, 2, 2, "hb");
-        p(42, 16, 2, 2, "hb");
+        // Светло-русые волосы на макушке и по бокам над ушами
+        p(21, 9, 22, 4, "hb");
+        p(22, 11, 20, 2, "hbd");
+        p(20, 13, 3, 6, "hb");
+        p(21, 16, 2, 3, "hbd");
+        p(41, 13, 3, 6, "hb");
+        p(41, 16, 2, 3, "hbd");
 
-        // Лицо
-        p(22, 16, 20, 18, "sk");
+        // Лицо и лоб
+        p(22, 13, 20, 21, "sk");
         p(22, 26, 2, 7, "skd");
         p(40, 26, 2, 7, "skd");
         // Уши ниже волос
         p(20, 20, 2, 5, "skd");
         p(42, 20, 2, 5, "skd");
 
-        // Коричневые очки в тёмной оправе
+        // Очки в коричневой оправе со светлыми линзами и бликом
         p(23, 18, 8, 6, "glf");
         p(24, 19, 6, 4, "gl");
-        p(25, 19, 2, 2, "gl2");
+        p(25, 19, 2, 2, "c");
         p(31, 20, 2, 2, "glf");
         p(33, 18, 8, 6, "glf");
         p(34, 19, 6, 4, "gl");
-        p(35, 19, 2, 2, "gl2");
+        p(35, 19, 2, 2, "c");
 
         // Нос
         p(31, 22, 2, 4, "skd");
         p(32, 25, 2, 1, "sk");
 
-        // Короткие усы и бородка
+        // Усы и бородка
         p(26, 27, 12, 2, "hbd");
         p(27, 27, 10, 1, "hb");
         p(28, 29, 8, 1, "sk");
@@ -930,6 +945,7 @@ game_html = """
         activeOverlay = "cutscene";
         titleOverlay.classList.add("hidden");
         combatOverlay.classList.add("hidden");
+        shrineOverlay.classList.add("hidden");
         riddleOverlay.classList.add("hidden");
         crystalPuzzleOverlay.classList.add("hidden");
         leverPuzzleOverlay.classList.add("hidden");
@@ -1014,7 +1030,7 @@ game_html = """
         document.getElementById("btnPotionDice").disabled = false;
         document.getElementById("btnPotionDice").textContent = "🧪 Зелье (" + potionsLeft + ")";
         document.getElementById("combatLog").textContent =
-          "Враг опасен! Атакуй (d20), парируй или используй зелье с умом.";
+          "У Вани в руке меч! Атакуй (d20), парируй или выпей зелье.";
         updateCombatLabels();
       }
 
@@ -1041,9 +1057,9 @@ game_html = """
         const eRoll = Math.floor(Math.random() * 20) + 1;
         eDieEl.textContent = eRoll;
 
-        let eDmg = Math.max(10, Math.floor(eRoll * 1.1) + currentEnemy.atk);
-        if (eRoll >= 18) eDmg += 10;
-        if (eRoll === 1) eDmg = 6;
+        let eDmg = Math.max(7, Math.floor(eRoll * 0.9) + currentEnemy.atk);
+        if (eRoll === 20) eDmg += 8;
+        if (eRoll === 1) eDmg = 4;
         eDmg = Math.max(2, Math.round(eDmg * damageReductionFactor));
 
         state.hp -= eDmg;
@@ -1104,9 +1120,9 @@ game_html = """
             const pRoll = Math.floor(Math.random() * 20) + 1;
             pDieEl.textContent = pRoll;
 
-            let pDmg = Math.max(3, Math.floor(pRoll * 0.85) + state.atkBonus + parryBonusNext);
-            if (pRoll === 20) pDmg = Math.round(pDmg * 1.6);
-            if (pRoll === 1) pDmg = 2;
+            let pDmg = Math.max(4, Math.floor(pRoll * 0.95) + state.atkBonus + parryBonusNext);
+            if (pRoll === 20) pDmg = Math.round(pDmg * 1.75);
+            if (pRoll === 1) pDmg = 3;
             parryBonusNext = 0;
 
             currentEnemy.hp -= pDmg;
@@ -1114,7 +1130,7 @@ game_html = """
 
             if (currentEnemy.hp <= 0) {
               document.getElementById("combatLog").textContent =
-                "🎲 Ваня выбросил " + pRoll + " (урон " + pDmg + ") и одолел: " + currentEnemy.name + "!";
+                "🎲 Ваня выбросил " + pRoll + " (урон " + pDmg + ") и победил: " + currentEnemy.name + "!";
               state[currentEnemy.flag] = true;
               state.atkBonus += 1;
               updateHud();
@@ -1122,7 +1138,7 @@ game_html = """
                 combatOverlay.classList.add("hidden");
                 activeOverlay = "play";
                 isRolling = false;
-                setLog("Тяжёлая победа! Двигайся дальше.");
+                setLog("Победа! Двигайся дальше.");
                 focusCanvas();
               }, 1000);
               return;
@@ -1138,7 +1154,7 @@ game_html = """
         isRolling = true;
         setCombatButtonsDisabled(true);
         parryBonusNext = 4;
-        enemyTurn(0.5, "🛡️ Ваня встал в стойку (+4 к след. удару, урон вдвое ниже). ");
+        enemyTurn(0.45, "🛡️ Ваня встал в стойку (+4 к след. удару, урон снижен). ");
       });
 
       document.getElementById("btnPotionDice").addEventListener("click", function() {
@@ -1147,10 +1163,41 @@ game_html = """
         setCombatButtonsDisabled(true);
         potionsLeft -= 1;
         document.getElementById("btnPotionDice").textContent = "🧪 Зелье (" + potionsLeft + ")";
-        state.hp = Math.min(state.maxHp, state.hp + 30);
+        state.hp = Math.min(state.maxHp, state.hp + 32);
         updateCombatLabels();
-        enemyTurn(1.0, "🧪 Ваня выпил зелье (+30 HP). ");
+        enemyTurn(1.0, "🧪 Ваня выпил зелье (+32 HP). ");
       });
+
+      let activeShrineFlag = null;
+      function openShrineModal(flagName) {
+        activeShrineFlag = flagName;
+        activeOverlay = "shrine";
+        shrineOverlay.classList.remove("hidden");
+      }
+
+      function applyShrineChoice(mode) {
+        if (activeShrineFlag) state[activeShrineFlag] = true;
+        if (mode === "atk") {
+          state.atkBonus += 2;
+          setLog("Алтарь усиления: +2 к бонусу атаки.");
+        } else if (mode === "hp") {
+          state.maxHp += 25;
+          state.hp = state.maxHp;
+          setLog("Алтарь стойкости: +25 к макс. HP и полное лечение.");
+        } else {
+          state.atkBonus += 1;
+          state.hp = Math.min(state.maxHp, state.hp + 15);
+          setLog("Алтарь равновесия: +1 к бонусу атаки и +15 HP.");
+        }
+        updateHud();
+        shrineOverlay.classList.add("hidden");
+        activeOverlay = "play";
+        focusCanvas();
+      }
+
+      document.getElementById("shrineAtk").addEventListener("click", function() { applyShrineChoice("atk"); });
+      document.getElementById("shrineHp").addEventListener("click", function() { applyShrineChoice("hp"); });
+      document.getElementById("shrineFocus").addEventListener("click", function() { applyShrineChoice("focus"); });
 
       function openRiddleModal() {
         activeOverlay = "riddle";
@@ -1192,28 +1239,29 @@ game_html = """
         });
       }
 
-      // Головоломка 1: цепь из 5 стихий проверяется целиком
+      // Головоломка 1: логическая последовательность рун [1, 4, 5, 2, 3]
       function openCrystalPuzzle() {
         activeOverlay = "crystal";
         crystalSeq = [];
         document.getElementById("crystalProgress").textContent = "Выбрано: 0 / 5";
         document.getElementById("crystalPrompt").textContent =
-          "Подсказка на каменной плите: «Сначала то, что рождает искру; затем то, что гасит её; после — то, на чём стоит берег; следом — то, что гонит облака; в конце — то, что венчает небо». Собери 5 рун и нажми «Активировать».";
+          "Надпись гласит: «Первый знак стоит у левого края, второй — на три правее него, третий — у самого правого края, четвёртый — между первым и вторым, пятый — между вторым и третьим». В ряду слева направо: [1: Алый, 2: Лазурный, 3: Изумрудный, 4: Янтарный, 5: Фиолетовый].";
         crystalPuzzleOverlay.classList.remove("hidden");
       }
 
-      function addCrystal(elem) {
-        if (crystalSeq.length >= 5) {
-          document.getElementById("crystalPrompt").textContent =
-            "Уже выбрано 5 стихий. Нажми «Активировать» или «Сброс».";
-          return;
-        }
-        crystalSeq.push(elem);
+      function addCrystal(num) {
+        if (crystalSeq.length >= 5) return;
+        crystalSeq.push(num);
         document.getElementById("crystalProgress").textContent = "Выбрано: " + crystalSeq.length + " / 5";
       }
 
+      function resetCrystalSeq() {
+        crystalSeq = [];
+        document.getElementById("crystalProgress").textContent = "Выбрано: 0 / 5";
+      }
+
       function checkCrystalPuzzle() {
-        const target = ["fire", "water", "earth", "wind", "storm"];
+        const target = [1, 4, 5, 2, 3];
         const ok = crystalSeq.length === 5 && crystalSeq.every(function(v, i) { return v === target[i]; });
         if (ok) {
           state.crystalSolved = true;
@@ -1221,28 +1269,24 @@ game_html = """
           updateHud();
           crystalPuzzleOverlay.classList.add("hidden");
           activeOverlay = "play";
-          setLog("Пять стихий выстроены верно! Проход открыт (+15 HP).");
+          setLog("Руны выстроены верно. Проход открыт (+15 HP).");
           focusCanvas();
         } else {
-          crystalSeq = [];
-          document.getElementById("crystalProgress").textContent = "Выбрано: 0 / 5";
+          resetCrystalSeq();
           document.getElementById("crystalPrompt").textContent =
-            "Цепь не совпала с древним законом стихий — руны погасли. Перечитай подсказку и попробуй заново.";
+            "Цепь не совпала. Перечитай условие и собери последовательность заново.";
         }
       }
 
-      document.getElementById("crysFire").addEventListener("click", function() { addCrystal("fire"); });
-      document.getElementById("crysWater").addEventListener("click", function() { addCrystal("water"); });
-      document.getElementById("crysEarth").addEventListener("click", function() { addCrystal("earth"); });
-      document.getElementById("crysWind").addEventListener("click", function() { addCrystal("wind"); });
-      document.getElementById("crysStorm").addEventListener("click", function() { addCrystal("storm"); });
+      document.getElementById("crys1").addEventListener("click", function() { addCrystal(1); });
+      document.getElementById("crys2").addEventListener("click", function() { addCrystal(2); });
+      document.getElementById("crys3").addEventListener("click", function() { addCrystal(3); });
+      document.getElementById("crys4").addEventListener("click", function() { addCrystal(4); });
+      document.getElementById("crys5").addEventListener("click", function() { addCrystal(5); });
       document.getElementById("crysCheck").addEventListener("click", checkCrystalPuzzle);
-      document.getElementById("crysClear").addEventListener("click", function() {
-        crystalSeq = [];
-        document.getElementById("crystalProgress").textContent = "Выбрано: 0 / 5";
-      });
+      document.getElementById("crysClear").addEventListener("click", resetCrystalSeq);
 
-      // Головоломка 2: 5 связанных рун
+      // Головоломка 2: 5 связанных рычагов
       function openLeverPuzzle() {
         activeOverlay = "lever";
         updateLeverLabels();
@@ -1252,7 +1296,7 @@ game_html = """
       function updateLeverLabels() {
         for (let i = 0; i < 5; i++) {
           const btn = document.getElementById("levBtn" + (i + 1));
-          btn.textContent = "Руна " + (i + 1) + ": " + (leverStates[i] ? "ВВЕРХ" : "ВНИЗ");
+          btn.textContent = "Рычаг " + (i + 1) + ": " + (leverStates[i] ? "ВВЕРХ" : "ВНИЗ");
         }
       }
 
@@ -1276,11 +1320,11 @@ game_html = """
           updateHud();
           leverPuzzleOverlay.classList.add("hidden");
           activeOverlay = "play";
-          setLog("Все пять рун подняты ВВЕРХ! Врата в Тронный Зал открыты (+2 к бонусу атаки).");
+          setLog("Механизм открыт (+2 к бонусу атаки).");
           focusCanvas();
         } else {
           document.getElementById("leverStateText").textContent =
-            "Механизм не разомкнут — не все руны смотрят ВВЕРХ. Просчитай цепочку связей заново.";
+            "Механизм не разомкнут — не все рычаги в положении ВВЕРХ.";
         }
       });
 
@@ -1332,20 +1376,22 @@ game_html = """
           if (!state.goblinDefeated && dist(px, py, 320, 124) <= 48) return "[E / Space] Встреча с Лесным Гоблином (d20)";
           if (state.goblinDefeated && px >= 400) return "Иди правее в портал ➔ Руины Древних";
         } else if (loc === "ruins") {
+          if (!state.shrine1Used && dist(px, py, 152, 88) <= 44) return "[E / Space] Подойти к алтарю улучшений";
           if (!state.skeletonDefeated && dist(px, py, 290, 124) <= 48) return "[E / Space] Встреча со Скелетом-Стражем (d20)";
           if (state.skeletonDefeated && px >= 400) return "Иди правее в портал ➔ Мост Забвения";
         } else if (loc === "bridge") {
           if (!state.riddlesSolved && dist(px, py, 240, 114) <= 52) return "[E / Space] Поговорить с Големом";
           if (state.riddlesSolved && px >= 400) return "Иди правее в портал ➔ Зал Кристаллов";
         } else if (loc === "crystal") {
-          if (!state.crystalSolved && dist(px, py, 240, 116) <= 56) return "[E / Space] Осмотреть алтарь пяти стихий";
+          if (!state.crystalSolved && dist(px, py, 240, 116) <= 56) return "[E / Space] Осмотреть алтарь рун";
           if (state.crystalSolved && px >= 400) return "Иди правее в портал ➔ Лавовые Пещеры";
         } else if (loc === "cavern") {
-          if (!state.chest2Opened && dist(px, py, 152, 88) <= 44) return "[E / Space] Открыть сундук (+25 HP, +2 Атака)";
+          if (!state.chest2Opened && dist(px, py, 152, 88) <= 44) return "[E / Space] Открыть сундук (+20 HP, +2 Атака)";
+          if (!state.shrine2Used && dist(px, py, 224, 178) <= 44) return "[E / Space] Подойти к алтарю улучшений";
           if (!state.demonDefeated && dist(px, py, 324, 124) <= 48) return "[E / Space] Встреча с Огненным Демоном (d20)";
           if (state.demonDefeated && px >= 400) return "Иди правее в портал ➔ Врата Лабиринта";
         } else if (loc === "labyrinth") {
-          if (!state.leverSolved && dist(px, py, 240, 116) <= 56) return "[E / Space] Осмотреть замок пяти рун";
+          if (!state.leverSolved && dist(px, py, 240, 116) <= 56) return "[E / Space] Осмотреть механизм рычагов";
           if (state.leverSolved && px >= 400) return "Иди правее в портал ➔ Тронный Зал Цитадели";
         } else if (loc === "citadel") {
           if (!state.sorcererDefeated && dist(px, py, 292, 124) <= 52) return "[E / Space] Битва со Злым Колдуном (d20)";
@@ -1374,21 +1420,25 @@ game_html = """
             triggerEnemyCutscene("goblin", {
               name: "Лесной Гоблин",
               type: "goblin",
-              hp: 58,
-              maxHp: 58,
-              atk: 11,
+              hp: 46,
+              maxHp: 46,
+              atk: 8,
               flag: "goblinDefeated"
             });
             return;
           }
         } else if (loc === "ruins") {
+          if (!state.shrine1Used && dist(px, py, 152, 88) <= 44) {
+            openShrineModal("shrine1Used");
+            return;
+          }
           if (!state.skeletonDefeated && dist(px, py, 290, 124) <= 48) {
             triggerEnemyCutscene("skeleton", {
               name: "Скелет-Страж",
               type: "skeleton",
-              hp: 82,
-              maxHp: 82,
-              atk: 15,
+              hp: 66,
+              maxHp: 66,
+              atk: 11,
               flag: "skeletonDefeated"
             });
             return;
@@ -1406,19 +1456,23 @@ game_html = """
         } else if (loc === "cavern") {
           if (!state.chest2Opened && dist(px, py, 152, 88) <= 44) {
             state.chest2Opened = true;
-            state.hp = Math.min(state.maxHp, state.hp + 25);
+            state.hp = Math.min(state.maxHp, state.hp + 20);
             state.atkBonus += 2;
             updateHud();
-            setLog("Сундук открыт! +25 HP и +2 к бонусу атаки.");
+            setLog("Сундук открыт! +20 HP и +2 к бонусу атаки.");
+            return;
+          }
+          if (!state.shrine2Used && dist(px, py, 224, 178) <= 44) {
+            openShrineModal("shrine2Used");
             return;
           }
           if (!state.demonDefeated && dist(px, py, 324, 124) <= 48) {
             triggerEnemyCutscene("demon", {
               name: "Огненный Демон",
               type: "demon",
-              hp: 108,
-              maxHp: 108,
-              atk: 19,
+              hp: 88,
+              maxHp: 88,
+              atk: 14,
               flag: "demonDefeated"
             });
             return;
@@ -1433,9 +1487,9 @@ game_html = """
             triggerEnemyCutscene("sorcerer", {
               name: "Злой Колдун",
               type: "sorcerer",
-              hp: 145,
-              maxHp: 145,
-              atk: 24,
+              hp: 118,
+              maxHp: 118,
+              atk: 18,
               flag: "sorcererDefeated"
             });
             return;
@@ -1487,7 +1541,7 @@ game_html = """
           }
           if (state.loc === "crystal" && !state.crystalSolved) {
             state.px = info.portalX - 10;
-            setLog("Сначала разгадай алтарь пяти стихий!");
+            setLog("Сначала разгадай алтарь рун!");
             return;
           }
           if (state.loc === "cavern" && !state.demonDefeated) {
@@ -1497,7 +1551,7 @@ game_html = """
           }
           if (state.loc === "labyrinth" && !state.leverSolved) {
             state.px = info.portalX - 10;
-            setLog("Сначала подними все пять рун замка!");
+            setLog("Сначала настрой рычаги!");
             return;
           }
           state.loc = info.next;
@@ -1536,9 +1590,9 @@ game_html = """
         const lLeg = step === 0 ? "sjd" : "k";
         const rLeg = step === 1 ? "sjd" : "k";
         const rows = [
-          [".", "hb", "hbd", "hb", "hbd", "hb", "hbd", "hb", "."],
-          [".", "hbd", "hb", "hbd", "hb", "hbd", "hb", "hbd", "."],
-          [".", "skd", "glf", "gl", "glf", "sk", "glf", "gl", "skd"],
+          [".", "hb", "hb", "hb", "hb", "hb", "hb", "hbd", "."],
+          [".", "hb", "sk", "sk", "sk", "sk", "sk", "hb", "."],
+          [".", "hbd", "glf", "gl", "glf", "sk", "glf", "gl", "glf"],
           [".", "sk", "skd", "sk", "sk", "sk", "sk", "sk", "."],
           [".", "sk", "hb", "hb", "hb", "hb", "sk", "skd", "."],
           [".", ".", "hbd", "hb", "hb", "hbd", ".", ".", "."],
@@ -1579,6 +1633,12 @@ game_html = """
           "..n....n.."
         ];
         drawSpriteScaled(mat, gx, y, s, 0);
+      }
+
+      function drawShrineOnMap(gx, gy, used, phase) {
+        rect(gx, gy, 18, 16, "S");
+        rect(gx + 3, gy + 3, 12, 10, "s");
+        rect(gx + 6, gy + 5, 6, 6, used ? "k" : (phase % 2 === 0 ? "cr" : "cr2"));
       }
 
       function drawWorld(t) {
@@ -1660,6 +1720,7 @@ game_html = """
             rect(cx, 188, 20, 40, "S");
             rect(cx + 4, 192, 12, 32, "c");
           });
+          drawShrineOnMap(143, 80, state.shrine1Used, phase);
           if (!state.skeletonDefeated) {
             drawSpriteScaled([
               "..ccccc..",
@@ -1728,7 +1789,7 @@ game_html = """
             for (let dy = -16; dy <= 16; dy++) rect(x, 132 + dy, 1, 1, (x + dy) % 8 === 0 ? "cr" : "S");
           }
           [104, 168, 232, 296, 360].forEach(function(cx, i) {
-            const cols = ["lava", "b2", "G", "M", "y"];
+            const cols = ["r", "b2", "G", "y", "M"];
             rect(cx - 2, 86, 18, 8, "S");
             rect(cx + 2, 64, 10, 22, state.crystalSolved ? "cr2" : cols[i]);
           });
@@ -1747,6 +1808,7 @@ game_html = """
           }
           rect(140, 80, 22, 16, state.chest2Opened ? "s" : "y");
           rect(142, 84, 18, 10, "r");
+          drawShrineOnMap(215, 170, state.shrine2Used, phase);
           if (!state.demonDefeated) {
             drawSpriteScaled([
               "y.......y",
