@@ -140,44 +140,68 @@ game_html = """
     }
 
     .dnd-menu-bg {
-      background-color: #141118;
-      background-image:
-        radial-gradient(circle at 50% 42%, rgba(168, 112, 36, 0.22), rgba(20, 17, 24, 0.94) 62%),
-        repeating-linear-gradient(
-          0deg,
-          rgba(255, 220, 150, 0.035) 0px,
-          rgba(255, 220, 150, 0.035) 4px,
-          transparent 4px,
-          transparent 16px
-        ),
-        repeating-linear-gradient(
-          90deg,
-          rgba(255, 220, 150, 0.035) 0px,
-          rgba(255, 220, 150, 0.035) 4px,
-          transparent 4px,
-          transparent 16px
-        );
-      box-shadow: inset 0 0 90px #000000;
+      background: rgba(10, 9, 15, 0.36);
+      overflow: hidden;
+    }
+    #titleBgCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .title-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 36px;
+      background: rgba(13, 10, 18, 0.62);
+      border: 2px solid rgba(230, 184, 92, 0.55);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
     }
     .dnd-crest-line {
-      width: min(560px, 80vw);
+      width: min(520px, 74vw);
       height: 4px;
-      background: #8c6a37;
-      box-shadow: 0 4px 0 #000000;
-      margin: 12px 0 28px 0;
+      background: linear-gradient(90deg, transparent, #e6b85c, #fff0b8, #e6b85c, transparent);
+      box-shadow: 0 3px 0 #000000;
+      margin: 14px 0 24px 0;
+      animation: crestPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes crestPulse {
+      0%, 100% { transform: scaleX(0.92); opacity: 0.82; }
+      50% { transform: scaleX(1.04); opacity: 1; }
     }
     .pixel-title {
-      font-size: clamp(30px, 5.4vw, 66px);
+      font-size: clamp(28px, 5.2vw, 64px);
       font-weight: 900;
       text-align: center;
       line-height: 1.12;
       letter-spacing: 4px;
-      color: #f0be59;
-      text-shadow:
-        3px 3px 0px #5e1924,
-        6px 6px 0px #000000;
+      color: #f6c762;
       text-transform: uppercase;
       margin: 0;
+      animation: titleFloatGlow 2.8s ease-in-out infinite;
+    }
+    @keyframes titleFloatGlow {
+      0%, 100% {
+        transform: translateY(0px) scale(1);
+        text-shadow:
+          3px 3px 0px #5e1924,
+          6px 6px 0px #000000,
+          0 0 14px rgba(240, 190, 89, 0.35);
+      }
+      50% {
+        transform: translateY(-4px) scale(1.02);
+        color: #ffe08a;
+        text-shadow:
+          3px 3px 0px #7a1d2c,
+          6px 6px 0px #000000,
+          0 0 26px rgba(255, 210, 110, 0.75);
+      }
     }
 
     .dnd-btn {
@@ -208,6 +232,14 @@ game_html = """
     .dnd-btn.heal:hover {
       background: #2a784d;
     }
+    .dnd-btn.gold {
+      background: #7c4d12;
+      color: #fff4c2;
+    }
+    .dnd-btn.gold:hover {
+      background: #9e6318;
+      color: #ffffff;
+    }
     .dnd-btn:active {
       transform: translate(2px, 2px);
       box-shadow: 1px 1px 0px #000000;
@@ -226,6 +258,8 @@ game_html = """
       display: flex;
       flex-direction: column;
       gap: 14px;
+      max-height: 92vh;
+      overflow-y: auto;
     }
     .scene-header {
       display: flex;
@@ -329,19 +363,45 @@ game_html = """
       gap: 10px;
     }
 
-    .coupon-box {
-      background: #241322;
-      border: 3px dashed #e6b85c;
-      padding: 16px;
+    .coupon-card {
+      background: linear-gradient(135deg, #2b1426 0%, #1c1329 55%, #301820 100%);
+      border: 3px solid #e6b85c;
+      outline: 2px dashed #ff9ebb;
+      outline-offset: -7px;
+      padding: 18px 22px;
       text-align: center;
-      color: #fff3c4;
-      box-shadow: 4px 4px 0 #000;
+      color: #fff4d2;
+      box-shadow: 0 0 24px rgba(255, 117, 151, 0.22), 5px 5px 0 #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .coupon-badge {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #f0be59;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 3px 10px;
+      border: 1px solid #8c6a37;
     }
     .coupon-title {
-      font-size: 20px;
+      font-size: 21px;
+      font-weight: 900;
+      color: #ff85a6;
+      text-shadow: 2px 2px 0 #000;
+    }
+    .coupon-sub {
+      font-size: 14px;
+      color: #f4ebd4;
+      max-width: 580px;
+      line-height: 1.45;
+    }
+    .coupon-seal {
+      font-size: 12px;
+      color: #ffd982;
       font-weight: bold;
-      color: #ff7597;
-      margin-bottom: 6px;
     }
 
     .floating-hint {
@@ -410,6 +470,7 @@ game_html = """
       <div class="hud-group">
         <span class="stat-pill" id="hpPill">HP: 100/100</span>
         <span class="stat-pill" id="atkPill">БОНУС АТАКИ: +2</span>
+        <button class="mini-btn" id="btnAudioToggle" type="button">♪ Звук: ВКЛ</button>
         <button class="mini-btn" id="btnFullscreen" type="button">⛶ Экран</button>
       </div>
     </div>
@@ -418,11 +479,14 @@ game_html = """
       <canvas id="gameCanvas" width="480" height="270" tabindex="0"></canvas>
       <div class="floating-hint hidden" id="floatingHint"></div>
 
-      <!-- ГЛАВНОЕ МЕНЮ -->
+      <!-- ГЛАВНОЕ МЕНЮ С D&D ПЕЙЗАЖЕМ -->
       <div class="overlay dnd-menu-bg" id="titleOverlay">
-        <h1 class="pixel-title">DUNGEONS AND VANYA</h1>
-        <div class="dnd-crest-line"></div>
-        <button class="dnd-btn" id="btnStartGame" type="button">▶ Начать игру</button>
+        <canvas id="titleBgCanvas" width="480" height="270"></canvas>
+        <div class="title-content">
+          <h1 class="pixel-title">DUNGEONS AND VANYA</h1>
+          <div class="dnd-crest-line"></div>
+          <button class="dnd-btn" id="btnStartGame" type="button">▶ Начать игру</button>
+        </div>
       </div>
 
       <!-- КАТ-СЦЕНЫ -->
@@ -437,9 +501,14 @@ game_html = """
           </div>
           <div class="dialogue-box" id="cutsceneText"></div>
           <div id="couponContainer" class="hidden">
-            <div class="coupon-box">
-              <div class="coupon-title">🎟️ КУПОН НА БЕСКОНЕЧНОЕ КОЛИЧЕСТВО ПОЦЕЛУЕВ 💋</div>
-              <div>Выдан отважному Ване за спасение Артёма из лап Злого Колдуна. Действует вечно!</div>
+            <div class="coupon-card">
+              <div class="coupon-badge">Королевская Грамота Победы</div>
+              <div class="coupon-title">КУПОН НА БЕСКОНЕЧНОЕ КОЛИЧЕСТВО ПОЦЕЛУЕВ</div>
+              <div class="coupon-sub">
+                Пожалован отважному Ване за прохождение семи испытаний и спасение Артёма из цитадели Злого Колдуна. Предъявителю гарантирована вечная нежность и неограниченный запас поцелуев!
+              </div>
+              <div class="coupon-seal">Печать Гильдии Искателей Приключений • Срок действия: Бесконечность</div>
+              <button class="dnd-btn gold" id="btnDownloadCoupon" type="button">Скачать купон (.JPG)</button>
             </div>
           </div>
           <div style="display: flex; justify-content: flex-end;">
@@ -589,6 +658,10 @@ game_html = """
       const ctx = canvas.getContext("2d");
       ctx.imageSmoothingEnabled = false;
 
+      const titleBgCanvas = document.getElementById("titleBgCanvas");
+      const titleBgCtx = titleBgCanvas.getContext("2d");
+      titleBgCtx.imageSmoothingEnabled = false;
+
       const locLabel = document.getElementById("locLabel");
       const heartsDisplay = document.getElementById("heartsDisplay");
       const hpPill = document.getElementById("hpPill");
@@ -605,6 +678,118 @@ game_html = """
 
       const W = 480;
       const H = 270;
+
+      // Фоновая музыка на Web Audio API
+      const MusicEngine = (function() {
+        let audioCtx = null;
+        let enabled = true;
+        let stepIdx = 0;
+        let timerId = null;
+
+        const themes = {
+          menu: [
+            220.00, 261.63, 329.63, 392.00,
+            329.63, 293.66, 246.94, 293.66,
+            196.00, 246.94, 293.66, 392.00,
+            329.63, 261.63, 220.00, 246.94
+          ],
+          play: [
+            293.66, 349.23, 440.00, 349.23,
+            261.63, 329.63, 392.00, 329.63,
+            220.00, 261.63, 329.63, 261.63,
+            246.94, 293.66, 369.99, 293.66
+          ],
+          combat: [
+            146.83, 146.83, 174.61, 146.83,
+            130.81, 130.81, 164.81, 130.81,
+            196.00, 196.00, 174.61, 164.81,
+            146.83, 196.00, 220.00, 174.61
+          ],
+          victory: [
+            261.63, 329.63, 392.00, 523.25,
+            493.88, 392.00, 440.00, 523.25,
+            392.00, 329.63, 392.00, 523.25,
+            587.33, 523.25, 392.00, 523.25
+          ]
+        };
+
+        let currentMode = "menu";
+
+        function ensureCtx() {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function() {});
+          }
+        }
+
+        function playTone(freq, mode) {
+          if (!enabled || !audioCtx || !freq) return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = mode === "combat" ? "sawtooth" : (mode === "victory" ? "triangle" : "sine");
+          osc.frequency.setValueAtTime(freq, now);
+
+          const peak = mode === "combat" ? 0.032 : 0.045;
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(peak, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        }
+
+        function tick() {
+          const seq = themes[currentMode] || themes.menu;
+          const freq = seq[stepIdx % seq.length];
+          stepIdx++;
+          playTone(freq, currentMode);
+        }
+
+        function startLoop() {
+          if (timerId) clearInterval(timerId);
+          const intervalMs = currentMode === "combat" ? 210 : 280;
+          timerId = setInterval(tick, intervalMs);
+        }
+
+        return {
+          setMode: function(mode) {
+            if (currentMode !== mode) {
+              currentMode = mode;
+              stepIdx = 0;
+              startLoop();
+            }
+          },
+          kick: function() {
+            ensureCtx();
+            if (!timerId) startLoop();
+          },
+          toggle: function() {
+            enabled = !enabled;
+            if (enabled) {
+              ensureCtx();
+              startLoop();
+              tick();
+            }
+            return enabled;
+          },
+          isEnabled: function() {
+            return enabled;
+          }
+        };
+      })();
+
+      const btnAudioToggle = document.getElementById("btnAudioToggle");
+      btnAudioToggle.addEventListener("click", function() {
+        const on = MusicEngine.toggle();
+        btnAudioToggle.textContent = on ? "♪ Звук: ВКЛ" : "♪ Звук: ВЫКЛ";
+        focusCanvas();
+      });
 
       const PAL = {
         g: "#298246", G: "#52bd6b", d: "#184f30", sh: "#10301e",
@@ -693,6 +878,16 @@ game_html = """
         heartsDisplay.textContent = h;
         hpPill.textContent = "HP: " + Math.max(0, state.hp) + "/" + state.maxHp;
         atkPill.textContent = "БОНУС АТАКИ: +" + state.atkBonus;
+
+        if (activeOverlay === "title") {
+          MusicEngine.setMode("menu");
+        } else if (activeOverlay === "combat") {
+          MusicEngine.setMode("combat");
+        } else if (state.artemRescued) {
+          MusicEngine.setMode("victory");
+        } else {
+          MusicEngine.setMode("play");
+        }
       }
 
       function resetGame() {
@@ -726,11 +921,173 @@ game_html = """
 
       resetGame();
 
+      // Анимированный пейзаж в стиле D&D для главного экрана
+      function drawDndTitleLandscape(t) {
+        const phase = Math.floor(t * 4) % 4;
+        function r(x, y, w, h, col) {
+          titleBgCtx.fillStyle = col;
+          titleBgCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+        }
+
+        // Ночное звёздное небо с переливом сумерек
+        r(0, 0, W, 145, "#110f24");
+        r(0, 65, W, 80, "#1c1533");
+        r(0, 110, W, 38, "#2b1c38");
+
+        // Луна и звёзды
+        r(392, 24, 24, 24, "#fff2c2");
+        r(396, 28, 16, 16, "#ffe082");
+        const stars = [[36, 22], [94, 38], [148, 18], [212, 34], [276, 20], [336, 44], [66, 74], [182, 66], [312, 72]];
+        stars.forEach(function(st, i) {
+          const twinkle = (Math.floor(t * 3 + i) % 3 === 0) ? "#ffffff" : "#9ba4d4";
+          r(st[0], st[1], 2, 2, twinkle);
+        });
+
+        // Дальние горы и цитадель на горизонте
+        for (let x = 0; x < W; x += 6) {
+          const h1 = Math.round(48 + Math.sin(x * 0.016) * 26 + Math.cos(x * 0.035) * 10);
+          r(x, 140 - h1, 6, h1, "#25203d");
+        }
+        // Башни цитадели на скале
+        r(344, 72, 16, 44, "#2d2642");
+        r(342, 66, 20, 6, "#463a5c");
+        r(362, 62, 18, 54, "#352c4d");
+        r(360, 54, 22, 8, "#564670");
+        r(382, 76, 14, 40, "#2d2642");
+        // Окно башни с тёплым светом
+        r(368, 74, 6, 8, phase % 2 === 0 ? "#ffb55e" : "#ffcd75");
+
+        // Древний портал с пульсирующим свечением
+        r(218, 92, 44, 54, "#3b354f");
+        r(222, 96, 36, 48, "#181429");
+        for (let y = 98; y < 144; y += 2) {
+          for (let x = 224; x < 256; x += 2) {
+            const c = ((x + y + phase) % 3 === 0) ? "#c26ee0" : (((x * 3 + y) % 4 === 0) ? "#66c2f0" : "#833696");
+            r(x, y, 2, 2, c);
+          }
+        }
+
+        // Луг и дорога к порталу
+        r(0, 142, W, H - 142, "#173b2b");
+        for (let y = 144; y < H; y += 6) {
+          r(0, y, W, 2, (y + phase) % 12 === 0 ? "#20523b" : "#122e21");
+        }
+        for (let x = 30; x < W - 30; x += 4) {
+          const pw = 18 + Math.sin(x * 0.02) * 5;
+          r(x, 178 - pw / 2, 4, pw, "#9e7b52");
+          r(x, 182 - pw / 2, 4, 3, "#785a38");
+        }
+
+        // Тёмные ели по краям и мерцающие факелы
+        [[28, 108], [64, 114], [104, 104], [412, 106], [442, 116]].forEach(function(tr) {
+          r(tr[0] + 6, tr[1] + 24, 6, 12, "#4a2c18");
+          r(tr[0], tr[1] + 12, 18, 12, "#123324");
+          r(tr[0] + 3, tr[1] + 4, 12, 10, "#1c4d35");
+          r(tr[0] + 6, tr[1] - 2, 6, 8, "#296b48");
+        });
+
+        [[166, 134], [312, 134]].forEach(function(torch, idx) {
+          r(torch[0], torch[1] + 8, 4, 14, "#5c3326");
+          const fl = (phase + idx) % 2 === 0 ? "#ffaa22" : "#ff5522";
+          r(torch[0] - 1, torch[1] + 1, 6, 7, fl);
+          r(torch[0] + 1, torch[1] - 2, 2, 4, "#fff2c2");
+        });
+
+        // Летящие золотые искры над долиной
+        for (let i = 0; i < 16; i++) {
+          const sx = ((i * 37 + Math.floor(t * 28)) % (W - 20)) + 10;
+          const sy = 155 - ((i * 19 + Math.floor(t * 22)) % 120);
+          r(sx, sy, 2, 2, i % 2 === 0 ? "#ffcd75" : "#ff85a6");
+        }
+      }
+
+      // Генерация и скачивание купона в формате JPG
+      function downloadCouponJpg() {
+        const cw = 900;
+        const ch = 540;
+        const cCanvas = document.createElement("canvas");
+        cCanvas.width = cw;
+        cCanvas.height = ch;
+        const cCtx = cCanvas.getContext("2d");
+
+        const grad = cCtx.createLinearGradient(0, 0, cw, ch);
+        grad.addColorStop(0, "#241120");
+        grad.addColorStop(0.5, "#171226");
+        grad.addColorStop(1, "#2b151d");
+        cCtx.fillStyle = grad;
+        cCtx.fillRect(0, 0, cw, ch);
+
+        // Внешняя и внутренняя рамки
+        cCtx.strokeStyle = "#e6b85c";
+        cCtx.lineWidth = 8;
+        cCtx.strokeRect(22, 22, cw - 44, ch - 44);
+
+        cCtx.setLineDash([12, 8]);
+        cCtx.strokeStyle = "#ff85a6";
+        cCtx.lineWidth = 3;
+        cCtx.strokeRect(38, 38, cw - 76, ch - 76);
+        cCtx.setLineDash([]);
+
+        cCtx.textAlign = "center";
+        cCtx.fillStyle = "#f0be59";
+        cCtx.font = "bold 18px 'Courier New', monospace";
+        cCtx.fillText("DUNGEONS AND VANYA • СЕРТИФИКАТ ПОБЕДЫ", cw / 2, 92);
+
+        cCtx.fillStyle = "#ff85a6";
+        cCtx.font = "bold 36px 'Courier New', monospace";
+        cCtx.fillText("КУПОН НА БЕСКОНЕЧНОЕ", cw / 2, 162);
+        cCtx.fillText("КОЛИЧЕСТВО ПОЦЕЛУЕВ", cw / 2, 210);
+
+        cCtx.strokeStyle = "#8c6a37";
+        cCtx.lineWidth = 2;
+        cCtx.beginPath();
+        cCtx.moveTo(140, 240);
+        cCtx.lineTo(cw - 140, 240);
+        cCtx.stroke();
+
+        cCtx.fillStyle = "#f4f1ea";
+        cCtx.font = "21px 'Courier New', monospace";
+        cCtx.fillText("Выдан отважному Ване за прохождение семи испытаний", cw / 2, 290);
+        cCtx.fillText("и спасение Артёма из цитадели Злого Колдуна.", cw / 2, 326);
+
+        cCtx.fillStyle = "#ffe08a";
+        cCtx.font = "bold 22px 'Courier New', monospace";
+        cCtx.fillText("Статус: НЕОГРАНИЧЕННО • Срок действия: ВЕЧНО", cw / 2, 384);
+
+        // Печать
+        cCtx.fillStyle = "#9e2736";
+        cCtx.beginPath();
+        cCtx.arc(cw / 2, 452, 34, 0, Math.PI * 2);
+        cCtx.fill();
+        cCtx.strokeStyle = "#e6b85c";
+        cCtx.lineWidth = 3;
+        cCtx.stroke();
+
+        cCtx.fillStyle = "#fff3c4";
+        cCtx.font = "bold 22px 'Courier New', monospace";
+        cCtx.fillText("♥", cw / 2, 460);
+
+        const dataUrl = cCanvas.toDataURL("image/jpeg", 0.94);
+        const link = document.createElement("a");
+        link.href = dataUrl;
+        link.download = "kupon_vanya_artem.jpg";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setLog("Купон сохранён в файл kupon_vanya_artem.jpg");
+      }
+
+      document.getElementById("btnDownloadCoupon").addEventListener("click", function() {
+        MusicEngine.kick();
+        downloadCouponJpg();
+      });
+
       function focusCanvas() {
         try { canvas.focus({ preventScroll: true }); } catch (err) { canvas.focus(); }
       }
 
       document.getElementById("btnFullscreen").addEventListener("click", function() {
+        MusicEngine.kick();
         const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
         if (!isFs && gameShell.requestFullscreen) {
           gameShell.requestFullscreen().catch(function() {});
@@ -747,37 +1104,30 @@ game_html = """
           targetCtx.fillStyle = PAL[col] || col;
           targetCtx.fillRect(ox + x, oy + y + bob, w, h);
         }
-        // Пиджак в полоску
         p(16, 40, 32, 23, "sj");
         p(16, 40, 3, 23, "sjd");
         p(45, 40, 3, 23, "sjd");
         for (let sx = 20; sx <= 42; sx += 4) {
           p(sx, 40, 1, 23, "sjl");
         }
-        // Рубашка и галстук
         p(25, 39, 14, 9, "c");
         p(28, 40, 8, 7, "sjl");
         p(30, 41, 4, 21, "tie");
         p(31, 43, 2, 2, "sjl");
-        // Шея
         p(28, 34, 8, 6, "skd");
         p(29, 34, 6, 5, "sk");
 
-        // Цельная шапка светло-русых волос по всей макушке и бокам над ушами
         p(21, 9, 22, 6, "hb");
         p(22, 9, 20, 2, "hbd");
         p(20, 13, 3, 6, "hb");
         p(41, 13, 3, 6, "hb");
 
-        // Лицо ниже макушки волос
         p(22, 15, 20, 19, "sk");
         p(22, 26, 2, 7, "skd");
         p(40, 26, 2, 7, "skd");
-        // Уши ниже волос
         p(20, 20, 2, 5, "skd");
         p(42, 20, 2, 5, "skd");
 
-        // Очки в коричневой оправе со светлыми линзами и бликом
         p(23, 18, 8, 6, "glf");
         p(24, 19, 6, 4, "gl");
         p(25, 19, 2, 2, "c");
@@ -786,11 +1136,9 @@ game_html = """
         p(34, 19, 6, 4, "gl");
         p(35, 19, 2, 2, "c");
 
-        // Нос
         p(31, 22, 2, 4, "skd");
         p(32, 25, 2, 1, "sk");
 
-        // Короткие усы под носом и аккуратная бородка
         p(29, 27, 6, 2, "hbd");
         p(30, 27, 4, 1, "hb");
         p(29, 29, 6, 1, "sk");
@@ -811,7 +1159,6 @@ game_html = """
         }
       }
 
-      // Артём (64x64): выразительная чёлка
       function drawDetailedArtemPortrait(targetCtx, ox, oy, t) {
         const bob = Math.floor(t * 3) % 2;
         function p(x, y, w, h, col) {
@@ -851,7 +1198,6 @@ game_html = """
         p(29, 28, 6, 1, "heart");
       }
 
-      // Детализированные портреты монстров (64x64)
       function drawEnemyPortrait(targetCtx, type, t) {
         targetCtx.clearRect(0, 0, 64, 64);
         const bob = Math.floor(t * 4) % 2;
@@ -964,6 +1310,7 @@ game_html = """
       }
 
       document.getElementById("btnCutsceneNext").addEventListener("click", function() {
+        MusicEngine.kick();
         cutsceneIndex++;
         if (cutsceneIndex < cutsceneQueue.length) {
           renderCutsceneSlide();
@@ -982,6 +1329,7 @@ game_html = """
       });
 
       document.getElementById("btnStartGame").addEventListener("click", function() {
+        MusicEngine.kick();
         resetGame();
         startCutscene([
           {
@@ -996,6 +1344,7 @@ game_html = """
           }
         ], function() {
           activeOverlay = "play";
+          updateHud();
           setLog("Путь начался! Двигайся стрелками (↑ ↓ ← →) и нажимай E / Space у объектов.");
           focusCanvas();
         });
@@ -1020,6 +1369,7 @@ game_html = """
         parryBonusNext = 0;
         potionsLeft = 2;
         activeOverlay = "combat";
+        updateHud();
         combatOverlay.classList.remove("hidden");
         document.getElementById("combatEnemyName").textContent = "СХВАТКА: " + currentEnemy.name.toUpperCase();
         document.getElementById("playerDie").textContent = "d20";
@@ -1098,6 +1448,7 @@ game_html = """
       }
 
       document.getElementById("btnRollDice").addEventListener("click", function() {
+        MusicEngine.kick();
         if (isRolling || !currentEnemy) return;
         isRolling = true;
         setCombatButtonsDisabled(true);
@@ -1137,6 +1488,7 @@ game_html = """
                 combatOverlay.classList.add("hidden");
                 activeOverlay = "play";
                 isRolling = false;
+                updateHud();
                 setLog("Победа! Двигайся дальше.");
                 focusCanvas();
               }, 1000);
@@ -1149,6 +1501,7 @@ game_html = """
       });
 
       document.getElementById("btnParryDice").addEventListener("click", function() {
+        MusicEngine.kick();
         if (isRolling || !currentEnemy) return;
         isRolling = true;
         setCombatButtonsDisabled(true);
@@ -1157,6 +1510,7 @@ game_html = """
       });
 
       document.getElementById("btnPotionDice").addEventListener("click", function() {
+        MusicEngine.kick();
         if (isRolling || !currentEnemy || potionsLeft <= 0) return;
         isRolling = true;
         setCombatButtonsDisabled(true);
@@ -1238,7 +1592,6 @@ game_html = """
         });
       }
 
-      // Головоломка 1: при ошибке показывает уведомление, при нажатии "Сброс" возвращает подсказку задания и сбрасывает счётчик
       function openCrystalPuzzle() {
         activeOverlay = "crystal";
         resetCrystalSeq();
@@ -1287,7 +1640,6 @@ game_html = """
       document.getElementById("crysCheck").addEventListener("click", checkCrystalPuzzle);
       document.getElementById("crysClear").addEventListener("click", resetCrystalSeq);
 
-      // Головоломка 2: 5 связанных рычагов
       function openLeverPuzzle() {
         activeOverlay = "lever";
         updateLeverLabels();
@@ -1331,6 +1683,7 @@ game_html = """
 
       window.addEventListener("keydown", function(e) {
         if (activeOverlay !== "play") return;
+        MusicEngine.kick();
         const k = e.key;
         if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " ", "e", "E"].includes(k)) {
           e.preventDefault();
@@ -1350,6 +1703,7 @@ game_html = """
         const el = document.getElementById(id);
         el.addEventListener("pointerdown", function(e) {
           e.preventDefault();
+          MusicEngine.kick();
           if (activeOverlay === "play") keys.add(keyName);
         });
         window.addEventListener("pointerup", function() { keys.delete(keyName); });
@@ -1359,6 +1713,7 @@ game_html = """
       bindMobileBtn("mLeft", "ArrowLeft");
       bindMobileBtn("mRight", "ArrowRight");
       document.getElementById("mAct").addEventListener("click", function() {
+        MusicEngine.kick();
         if (activeOverlay === "play") handleInteract();
       });
 
@@ -1497,6 +1852,7 @@ game_html = """
           }
           if (state.sorcererDefeated && !state.artemRescued && dist(px, py, 372, 86) <= 58) {
             state.artemRescued = true;
+            updateHud();
             startCutscene([
               {
                 title: "СПАСЕНИЕ АРТЁМА",
@@ -1507,7 +1863,7 @@ game_html = """
                 title: "ФИНАЛ: ПОЦЕЛУЙ И ПОДАРОК ❤️",
                 scene: "kiss",
                 showCoupon: true,
-                text: "Ваня и Артём целуют друг друга! Ваня получает купон на бесконечное количество поцелуев."
+                text: "Ваня и Артём целуют друг друга! Ваня получает купон на бесконечное количество поцелуев и может скачать его в формате JPG."
               }
             ], function() {
               resetGame();
@@ -1918,7 +2274,9 @@ game_html = """
       const combatEnemyCtx = document.getElementById("combatEnemyCanvas").getContext("2d");
 
       function renderOverlayCanvases(t) {
-        if (activeOverlay === "cutscene" && cutsceneQueue[cutsceneIndex]) {
+        if (activeOverlay === "title") {
+          drawDndTitleLandscape(t);
+        } else if (activeOverlay === "cutscene" && cutsceneQueue[cutsceneIndex]) {
           cutCtx.clearRect(0, 0, 128, 64);
           const slide = cutsceneQueue[cutsceneIndex];
           const sc = slide.scene;
