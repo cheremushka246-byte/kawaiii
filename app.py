@@ -76,34 +76,59 @@ game_html = """
       height: 46px;
       background: #191c2e;
       border-bottom: 2px solid #8c6a37;
-      padding: 0 16px;
+      padding: 0 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       font-weight: bold;
-      font-size: 14px;
+      font-size: 13px;
       flex-shrink: 0;
     }
     .hud-group {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     .hearts {
-      font-size: 17px;
+      font-size: 16px;
       letter-spacing: 2px;
     }
     .loc-label {
       color: #e6b85c;
       text-transform: uppercase;
     }
+    .progress-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #0f121f;
+      border: 1px solid #5a4628;
+      padding: 3px 7px;
+    }
+    .prog-pip {
+      width: 9px;
+      height: 9px;
+      background: #2b324a;
+      border: 1px solid #6d532b;
+    }
+    .prog-pip.done {
+      background: #52bd6b;
+    }
+    .prog-pip.active {
+      background: #ffcd75;
+      box-shadow: 0 0 6px #ffcd75;
+    }
     .stat-pill {
       background: #0f121f;
       border: 2px solid #5a4628;
-      padding: 3px 10px;
+      padding: 3px 9px;
       color: #b8e986;
-      font-size: 13px;
+      font-size: 12px;
+    }
+    .stat-pill.insp {
+      color: #ffd982;
     }
     .viewport {
       position: relative;
@@ -207,9 +232,9 @@ game_html = """
     .dnd-btn {
       font-family: 'Courier New', Courier, monospace;
       font-weight: bold;
-      font-size: 14px;
-      letter-spacing: 1px;
-      padding: 10px 18px;
+      font-size: 13px;
+      letter-spacing: 0.8px;
+      padding: 10px 15px;
       background: #6b1d28;
       color: #f7e3b0;
       border: 3px solid #e6b85c;
@@ -240,6 +265,14 @@ game_html = """
       background: #9e6318;
       color: #ffffff;
     }
+    .dnd-btn.crit-btn {
+      background: #6e3514;
+      color: #ffe299;
+    }
+    .dnd-btn.crit-btn:hover {
+      background: #94481b;
+      color: #ffffff;
+    }
     .dnd-btn:active {
       transform: translate(2px, 2px);
       box-shadow: 1px 1px 0px #000000;
@@ -250,7 +283,7 @@ game_html = """
     }
 
     .scene-card {
-      width: min(940px, 95vw);
+      width: min(960px, 95vw);
       background: #171b2e;
       border: 3px solid #e6b85c;
       box-shadow: 7px 7px 0px #000000;
@@ -296,6 +329,13 @@ game_html = """
       color: #f4f1ea;
       min-height: 68px;
     }
+    .combat-subnote {
+      font-size: 13px;
+      color: #ffd982;
+      background: #14182b;
+      border-left: 3px solid #e6b85c;
+      padding: 8px 12px;
+    }
 
     .dice-arena {
       display: flex;
@@ -329,6 +369,10 @@ game_html = """
     .d20.enemy {
       background: #4b2863;
     }
+    .d20.crit {
+      background: #c96a16;
+      box-shadow: 0 0 14px #ffcf66;
+    }
     .d20.rolling {
       animation: diceShake 0.14s infinite;
     }
@@ -342,7 +386,7 @@ game_html = """
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .answers-grid {
@@ -414,10 +458,12 @@ game_html = """
       box-shadow: 3px 3px 0 #000;
       color: #fff3c4;
       padding: 8px 16px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: bold;
       pointer-events: none;
       z-index: 10;
+      max-width: 92vw;
+      text-align: center;
     }
     .hud-bottom {
       height: 54px;
@@ -465,11 +511,13 @@ game_html = """
     <div class="hud-top">
       <div class="hud-group">
         <span class="loc-label" id="locLabel">DUNGEONS AND VANYA</span>
+        <div class="progress-track" id="progressTrack" title="Прогресс локаций"></div>
         <span class="hearts" id="heartsDisplay">❤️❤️❤️</span>
       </div>
       <div class="hud-group">
         <span class="stat-pill" id="hpPill">HP: 100/100</span>
         <span class="stat-pill" id="atkPill">БОНУС АТАКИ: +2</span>
+        <span class="stat-pill insp" id="inspPill">ВДОХНОВЕНИЕ: 0/2</span>
         <button class="mini-btn" id="btnAudioToggle" type="button">♪ Звук: ВКЛ</button>
         <button class="mini-btn" id="btnFullscreen" type="button">⛶ Экран</button>
       </div>
@@ -542,13 +590,17 @@ game_html = """
             </div>
             <div class="combat-actions">
               <button class="dnd-btn" id="btnRollDice" type="button">🎲 Атака (d20)</button>
-              <button class="dnd-btn alt" id="btnParryDice" type="button">🛡️ Парировать (+d20)</button>
+              <button class="dnd-btn crit-btn" id="btnLungeDice" type="button">⚡ Выпад (Вдохн.)</button>
+              <button class="dnd-btn alt" id="btnParryDice" type="button">🛡️ Парировать</button>
               <button class="dnd-btn heal" id="btnPotionDice" type="button">🧪 Зелье (2)</button>
             </div>
             <div class="dice-box">
               <div class="d20 enemy" id="enemyDie">?</div>
               <span style="font-size: 13px; color: #ff7597;">Кубик Врага</span>
             </div>
+          </div>
+          <div class="combat-subnote" id="combatBanter">
+            Совет: удачные ходы и криты копят Вдохновение — потрать его на мощный выпад.
           </div>
           <div class="dialogue-box" id="combatLog">
             У Вани в руке меч! Выбери действие в бою.
@@ -663,9 +715,11 @@ game_html = """
       titleBgCtx.imageSmoothingEnabled = false;
 
       const locLabel = document.getElementById("locLabel");
+      const progressTrack = document.getElementById("progressTrack");
       const heartsDisplay = document.getElementById("heartsDisplay");
       const hpPill = document.getElementById("hpPill");
       const atkPill = document.getElementById("atkPill");
+      const inspPill = document.getElementById("inspPill");
       const floatingHint = document.getElementById("floatingHint");
 
       const titleOverlay = document.getElementById("titleOverlay");
@@ -679,7 +733,7 @@ game_html = """
       const W = 480;
       const H = 270;
 
-      // Фоновая музыка на Web Audio API
+      // Обновлённая музыка и звуковые эффекты на Web Audio API
       const MusicEngine = (function() {
         let audioCtx = null;
         let enabled = true;
@@ -688,28 +742,28 @@ game_html = """
 
         const themes = {
           menu: [
-            220.00, 261.63, 329.63, 392.00,
-            329.63, 293.66, 246.94, 293.66,
-            196.00, 246.94, 293.66, 392.00,
-            329.63, 261.63, 220.00, 246.94
+            196.00, 293.66, 329.63, 392.00,
+            349.23, 293.66, 261.63, 293.66,
+            220.00, 329.63, 392.00, 440.00,
+            392.00, 329.63, 293.66, 246.94
           ],
           play: [
-            293.66, 349.23, 440.00, 349.23,
-            261.63, 329.63, 392.00, 329.63,
-            220.00, 261.63, 329.63, 261.63,
-            246.94, 293.66, 369.99, 293.66
+            261.63, 392.00, 329.63, 440.00,
+            392.00, 349.23, 329.63, 293.66,
+            246.94, 369.99, 293.66, 392.00,
+            329.63, 293.66, 261.63, 329.63
           ],
           combat: [
-            146.83, 146.83, 174.61, 146.83,
-            130.81, 130.81, 164.81, 130.81,
-            196.00, 196.00, 174.61, 164.81,
-            146.83, 196.00, 220.00, 174.61
+            164.81, 196.00, 220.00, 196.00,
+            155.56, 185.00, 207.65, 185.00,
+            146.83, 196.00, 246.94, 220.00,
+            174.61, 164.81, 146.83, 130.81
           ],
           victory: [
-            261.63, 329.63, 392.00, 523.25,
-            493.88, 392.00, 440.00, 523.25,
-            392.00, 329.63, 392.00, 523.25,
-            587.33, 523.25, 392.00, 523.25
+            293.66, 369.99, 440.00, 587.33,
+            523.25, 440.00, 493.88, 587.33,
+            440.00, 369.99, 440.00, 587.33,
+            659.25, 587.33, 440.00, 587.33
           ]
         };
 
@@ -730,18 +784,36 @@ game_html = """
           const now = audioCtx.currentTime;
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = mode === "combat" ? "sawtooth" : (mode === "victory" ? "triangle" : "sine");
+          osc.type = mode === "combat" ? "square" : (mode === "victory" ? "triangle" : "sine");
           osc.frequency.setValueAtTime(freq, now);
 
-          const peak = mode === "combat" ? 0.032 : 0.045;
+          const peak = mode === "combat" ? 0.022 : 0.042;
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(peak, now + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+          gain.gain.exponentialRampToValueAtTime(peak, now + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
 
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(now);
-          osc.stop(now + 0.3);
+          osc.stop(now + 0.27);
+        }
+
+        function sfxNote(freq, dur, type, vol, delay) {
+          if (!enabled || !audioCtx) return;
+          const start = audioCtx.currentTime + (delay || 0);
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || "triangle";
+          osc.frequency.setValueAtTime(freq, start);
+
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(vol || 0.08, start + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + dur + 0.02);
         }
 
         function tick() {
@@ -753,7 +825,7 @@ game_html = """
 
         function startLoop() {
           if (timerId) clearInterval(timerId);
-          const intervalMs = currentMode === "combat" ? 210 : 280;
+          const intervalMs = currentMode === "combat" ? 195 : 270;
           timerId = setInterval(tick, intervalMs);
         }
 
@@ -780,6 +852,46 @@ game_html = """
           },
           isEnabled: function() {
             return enabled;
+          },
+          sfx: function(kind) {
+            ensureCtx();
+            if (!enabled || !audioCtx) return;
+            if (kind === "dice") {
+              sfxNote(340, 0.05, "square", 0.05, 0);
+              sfxNote(420, 0.05, "square", 0.05, 0.05);
+              sfxNote(510, 0.06, "square", 0.05, 0.10);
+            } else if (kind === "hit") {
+              sfxNote(240, 0.09, "sawtooth", 0.08, 0);
+              sfxNote(150, 0.11, "triangle", 0.08, 0.04);
+            } else if (kind === "crit") {
+              sfxNote(523.25, 0.08, "triangle", 0.10, 0);
+              sfxNote(659.25, 0.08, "triangle", 0.10, 0.06);
+              sfxNote(783.99, 0.10, "triangle", 0.11, 0.12);
+              sfxNote(1046.50, 0.18, "sine", 0.10, 0.18);
+            } else if (kind === "hurt") {
+              sfxNote(180, 0.12, "sawtooth", 0.08, 0);
+              sfxNote(110, 0.16, "sawtooth", 0.08, 0.07);
+            } else if (kind === "heal") {
+              sfxNote(440, 0.09, "sine", 0.07, 0);
+              sfxNote(554.37, 0.09, "sine", 0.07, 0.07);
+              sfxNote(659.25, 0.14, "sine", 0.08, 0.14);
+            } else if (kind === "chest") {
+              sfxNote(392.00, 0.08, "triangle", 0.08, 0);
+              sfxNote(493.88, 0.08, "triangle", 0.08, 0.07);
+              sfxNote(587.33, 0.14, "triangle", 0.09, 0.14);
+            } else if (kind === "puzzleOk") {
+              sfxNote(523.25, 0.08, "triangle", 0.08, 0);
+              sfxNote(659.25, 0.08, "triangle", 0.08, 0.08);
+              sfxNote(783.99, 0.16, "triangle", 0.09, 0.16);
+            } else if (kind === "puzzleErr") {
+              sfxNote(220, 0.11, "sawtooth", 0.06, 0);
+              sfxNote(174.61, 0.15, "sawtooth", 0.06, 0.09);
+            } else if (kind === "victory") {
+              sfxNote(523.25, 0.10, "triangle", 0.09, 0);
+              sfxNote(659.25, 0.10, "triangle", 0.09, 0.09);
+              sfxNote(783.99, 0.10, "triangle", 0.09, 0.18);
+              sfxNote(1046.50, 0.25, "triangle", 0.11, 0.27);
+            }
           }
         };
       })();
@@ -800,25 +912,25 @@ game_html = """
         r: "#c43648", R: "#8f2232", m: "#833696", M: "#c26ee0",
         b2: "#41a6f6", n: "#382820", lava: "#ff5522", lava2: "#ffaa22",
         cr: "#4fe3c1", cr2: "#a8ffea",
-        // Ваня: цельная макушка и бока из светло-русых волос, коричневая оправа очков, короткие усы
         hb: "#e3c598", hbd: "#b59367",
         sk: "#f2c69b", skd: "#c9966b",
         gl: "#9be7ff", glf: "#8c5828",
         sj: "#565c6e", sjd: "#383d4b", sjl: "#767e94", tie: "#171a24",
         sw: "#e6f2ff",
-        // Артём
         fb: "#5e432c", fbd: "#3a2718", fc: "#181b26", fcd: "#2c3145",
         eye: "#4a6b5d", lip: "#d98282", heart: "#ff4d6d"
       };
 
+      const LOC_ORDER = ["forest", "ruins", "bridge", "crystal", "cavern", "labyrinth", "citadel"];
+
       const LOCATIONS = {
-        forest:    { name: "1/7: ШЕПЧУЩИЙ ЛЕС",         next: "ruins",     portalX: 438, yMin: 106, yMax: 160 },
-        ruins:     { name: "2/7: РУИНЫ ДРЕВНИХ",        next: "bridge",    portalX: 438, yMin: 106, yMax: 160 },
-        bridge:    { name: "3/7: МОСТ ЗАБВЕНИЯ",        next: "crystal",   portalX: 438, yMin: 106, yMax: 160 },
-        crystal:   { name: "4/7: ЗАЛ КРИСТАЛЛОВ",        next: "cavern",    portalX: 438, yMin: 106, yMax: 160 },
-        cavern:    { name: "5/7: ЛАВОВЫЕ ПЕЩЕРЫ",      next: "labyrinth", portalX: 438, yMin: 106, yMax: 160 },
-        labyrinth: { name: "6/7: ВРАТА ЛАБИРИНТА",     next: "citadel",   portalX: 438, yMin: 106, yMax: 160 },
-        citadel:   { name: "7/7: ТРОННЫЙ ЗАЛ ЦИТАДЕЛИ", next: null,        portalX: null, yMin: 0, yMax: 0 }
+        forest:    { idx: 0, name: "1/7: ШЕПЧУЩИЙ ЛЕС",         goal: "Открой сундук, победи Гоблина и иди в портал справа.", next: "ruins",     portalX: 438, yMin: 106, yMax: 160 },
+        ruins:     { idx: 1, name: "2/7: РУИНЫ ДРЕВНИХ",        goal: "Загляни к алтарю, одолей Скелета-Стража и пройди в портал.", next: "bridge",    portalX: 438, yMin: 106, yMax: 160 },
+        bridge:    { idx: 2, name: "3/7: МОСТ ЗАБВЕНИЯ",        goal: "Ответь на оба вопроса Голема и перейди мост к порталу.", next: "crystal",   portalX: 438, yMin: 106, yMax: 160 },
+        crystal:   { idx: 3, name: "4/7: ЗАЛ КРИСТАЛЛОВ",        goal: "Собери верную цепочку из 5 рун у алтаря в центре зала.", next: "cavern",    portalX: 438, yMin: 106, yMax: 160 },
+        cavern:    { idx: 4, name: "5/7: ЛАВОВЫЕ ПЕЩЕРЫ",      goal: "Возьми усиления, победи Огненного Демона и иди в портал.", next: "labyrinth", portalX: 438, yMin: 106, yMax: 160 },
+        labyrinth: { idx: 5, name: "6/7: ВРАТА ЛАБИРИНТА",     goal: "Переведи все 5 связанных рычагов в положение ВВЕРХ.", next: "citadel",   portalX: 438, yMin: 106, yMax: 160 },
+        citadel:   { idx: 6, name: "7/7: ТРОННЫЙ ЗАЛ ЦИТАДЕЛИ", goal: "Победи Злого Колдуна и освободи Артёма из клетки!", next: null,        portalX: null, yMin: 0, yMax: 0 }
       };
 
       const ENEMY_THREATS = {
@@ -839,6 +951,12 @@ game_html = """
           text: "Злой Колдун вскидывает посох: «Твоя прогулка окончена! Тёмный удар разорвёт тебя на части, и Артём останется со мной навсегда!»"
         }
       };
+
+      const CRIT_QUOTES = [
+        "КРИТИЧЕСКИЙ УДАР (20)! Ваня вкладывает всю силу в точный выпад — очки блестят, клинок поёт!",
+        "НАТУРАЛЬНАЯ ДВАДЦАТКА! Блестящий расчёт и молниеносный удар прямо в слабую точку врага!",
+        "КРИТ 20! Удача на стороне Вани — сокрушительный удар оставляет врагу мало шансов!"
+      ];
 
       const RIDDLES = [
         {
@@ -865,19 +983,43 @@ game_html = """
       let currentEnemy = null;
       let isRolling = false;
       let parryBonusNext = 0;
+      let lungeReductionNext = 1.0;
       let potionsLeft = 2;
       let currentRiddleIdx = 0;
       let crystalSeq = [];
       let leverStates = [false, true, false, true, false];
 
+      function renderProgressTrack() {
+        if (!progressTrack || !state) return;
+        const curIdx = LOCATIONS[state.loc] ? LOCATIONS[state.loc].idx : 0;
+        let html = "";
+        for (let i = 0; i < LOC_ORDER.length; i++) {
+          let cls = "prog-pip";
+          if (activeOverlay !== "title") {
+            if (i < curIdx) cls += " done";
+            else if (i === curIdx) cls += " active";
+          }
+          html += '<span class="' + cls + '"></span>';
+        }
+        progressTrack.innerHTML = html;
+      }
+
       function updateHud() {
         if (!state) return;
         locLabel.textContent = activeOverlay === "title" ? "DUNGEONS AND VANYA" : LOCATIONS[state.loc].name;
+        renderProgressTrack();
         let h = "";
         for (let i = 0; i < 3; i++) h += i < state.lives ? "❤️" : "🖤";
         heartsDisplay.textContent = h;
         hpPill.textContent = "HP: " + Math.max(0, state.hp) + "/" + state.maxHp;
         atkPill.textContent = "БОНУС АТАКИ: +" + state.atkBonus;
+        inspPill.textContent = "ВДОХНОВЕНИЕ: " + state.inspiration + "/2";
+
+        const btnLunge = document.getElementById("btnLungeDice");
+        if (btnLunge) {
+          btnLunge.disabled = isRolling || state.inspiration <= 0;
+          btnLunge.textContent = "⚡ Выпад (" + state.inspiration + ")";
+        }
 
         if (activeOverlay === "title") {
           MusicEngine.setMode("menu");
@@ -899,6 +1041,7 @@ game_html = """
           hp: 100,
           maxHp: 100,
           atkBonus: 2,
+          inspiration: 1,
           animTime: 0,
           isMoving: false,
           chest1Opened: false,
@@ -921,7 +1064,6 @@ game_html = """
 
       resetGame();
 
-      // Анимированный пейзаж в стиле D&D для главного экрана
       function drawDndTitleLandscape(t) {
         const phase = Math.floor(t * 4) % 4;
         function r(x, y, w, h, col) {
@@ -929,12 +1071,10 @@ game_html = """
           titleBgCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
         }
 
-        // Ночное звёздное небо с переливом сумерек
         r(0, 0, W, 145, "#110f24");
         r(0, 65, W, 80, "#1c1533");
         r(0, 110, W, 38, "#2b1c38");
 
-        // Луна и звёзды
         r(392, 24, 24, 24, "#fff2c2");
         r(396, 28, 16, 16, "#ffe082");
         const stars = [[36, 22], [94, 38], [148, 18], [212, 34], [276, 20], [336, 44], [66, 74], [182, 66], [312, 72]];
@@ -943,21 +1083,17 @@ game_html = """
           r(st[0], st[1], 2, 2, twinkle);
         });
 
-        // Дальние горы и цитадель на горизонте
         for (let x = 0; x < W; x += 6) {
           const h1 = Math.round(48 + Math.sin(x * 0.016) * 26 + Math.cos(x * 0.035) * 10);
           r(x, 140 - h1, 6, h1, "#25203d");
         }
-        // Башни цитадели на скале
         r(344, 72, 16, 44, "#2d2642");
         r(342, 66, 20, 6, "#463a5c");
         r(362, 62, 18, 54, "#352c4d");
         r(360, 54, 22, 8, "#564670");
         r(382, 76, 14, 40, "#2d2642");
-        // Окно башни с тёплым светом
         r(368, 74, 6, 8, phase % 2 === 0 ? "#ffb55e" : "#ffcd75");
 
-        // Древний портал с пульсирующим свечением
         r(218, 92, 44, 54, "#3b354f");
         r(222, 96, 36, 48, "#181429");
         for (let y = 98; y < 144; y += 2) {
@@ -967,7 +1103,6 @@ game_html = """
           }
         }
 
-        // Луг и дорога к порталу
         r(0, 142, W, H - 142, "#173b2b");
         for (let y = 144; y < H; y += 6) {
           r(0, y, W, 2, (y + phase) % 12 === 0 ? "#20523b" : "#122e21");
@@ -978,7 +1113,6 @@ game_html = """
           r(x, 182 - pw / 2, 4, 3, "#785a38");
         }
 
-        // Тёмные ели по краям и мерцающие факелы
         [[28, 108], [64, 114], [104, 104], [412, 106], [442, 116]].forEach(function(tr) {
           r(tr[0] + 6, tr[1] + 24, 6, 12, "#4a2c18");
           r(tr[0], tr[1] + 12, 18, 12, "#123324");
@@ -993,7 +1127,6 @@ game_html = """
           r(torch[0] + 1, torch[1] - 2, 2, 4, "#fff2c2");
         });
 
-        // Летящие золотые искры над долиной
         for (let i = 0; i < 16; i++) {
           const sx = ((i * 37 + Math.floor(t * 28)) % (W - 20)) + 10;
           const sy = 155 - ((i * 19 + Math.floor(t * 22)) % 120);
@@ -1001,7 +1134,6 @@ game_html = """
         }
       }
 
-      // Генерация и скачивание купона в формате JPG
       function downloadCouponJpg() {
         const cw = 900;
         const ch = 540;
@@ -1017,7 +1149,6 @@ game_html = """
         cCtx.fillStyle = grad;
         cCtx.fillRect(0, 0, cw, ch);
 
-        // Внешняя и внутренняя рамки
         cCtx.strokeStyle = "#e6b85c";
         cCtx.lineWidth = 8;
         cCtx.strokeRect(22, 22, cw - 44, ch - 44);
@@ -1054,7 +1185,6 @@ game_html = """
         cCtx.font = "bold 22px 'Courier New', monospace";
         cCtx.fillText("Статус: НЕОГРАНИЧЕННО • Срок действия: ВЕЧНО", cw / 2, 384);
 
-        // Печать
         cCtx.fillStyle = "#9e2736";
         cCtx.beginPath();
         cCtx.arc(cw / 2, 452, 34, 0, Math.PI * 2);
@@ -1074,6 +1204,7 @@ game_html = """
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        MusicEngine.sfx("chest");
         setLog("Купон сохранён в файл kupon_vanya_artem.jpg");
       }
 
@@ -1097,7 +1228,6 @@ game_html = """
         focusCanvas();
       });
 
-      // Ваня (64x64): волосы по всей макушке и по бокам над ушами, коричневая оправа очков, короткие усы
       function drawDetailedVanyaPortrait(targetCtx, ox, oy, t, withSword) {
         const bob = Math.floor(t * 3) % 2;
         function p(x, y, w, h, col) {
@@ -1330,6 +1460,7 @@ game_html = """
 
       document.getElementById("btnStartGame").addEventListener("click", function() {
         MusicEngine.kick();
+        MusicEngine.sfx("chest");
         resetGame();
         startCutscene([
           {
@@ -1345,12 +1476,13 @@ game_html = """
         ], function() {
           activeOverlay = "play";
           updateHud();
-          setLog("Путь начался! Двигайся стрелками (↑ ↓ ← →) и нажимай E / Space у объектов.");
+          setLog("Цель: " + LOCATIONS[state.loc].goal);
           focusCanvas();
         });
       });
 
       function triggerEnemyCutscene(enemyType, enemyConfig) {
+        MusicEngine.sfx("dice");
         const info = ENEMY_THREATS[enemyType];
         startCutscene([
           {
@@ -1367,19 +1499,22 @@ game_html = """
       function openCombat(enemyConfig) {
         currentEnemy = Object.assign({}, enemyConfig);
         parryBonusNext = 0;
+        lungeReductionNext = 1.0;
         potionsLeft = 2;
         activeOverlay = "combat";
         updateHud();
         combatOverlay.classList.remove("hidden");
         document.getElementById("combatEnemyName").textContent = "СХВАТКА: " + currentEnemy.name.toUpperCase();
-        document.getElementById("playerDie").textContent = "d20";
+        const pDie = document.getElementById("playerDie");
+        pDie.textContent = "d20";
+        pDie.classList.remove("crit");
         document.getElementById("enemyDie").textContent = "?";
-        document.getElementById("btnRollDice").disabled = false;
-        document.getElementById("btnParryDice").disabled = false;
-        document.getElementById("btnPotionDice").disabled = false;
+        setCombatButtonsDisabled(false);
         document.getElementById("btnPotionDice").textContent = "🧪 Зелье (" + potionsLeft + ")";
+        document.getElementById("combatBanter").textContent =
+          "Ваня держит стойку. Выбери атаку, вдохновлённый выпад, парирование или зелье.";
         document.getElementById("combatLog").textContent =
-          "У Вани в руке меч! Атакуй (d20), парируй или выпей зелье.";
+          "У Вани в руке меч! Бросай d20 или используй приём.";
         updateCombatLabels();
       }
 
@@ -1397,6 +1532,7 @@ game_html = """
 
       function setCombatButtonsDisabled(dis) {
         document.getElementById("btnRollDice").disabled = dis;
+        document.getElementById("btnLungeDice").disabled = dis || state.inspiration <= 0;
         document.getElementById("btnParryDice").disabled = dis;
         document.getElementById("btnPotionDice").disabled = dis || potionsLeft <= 0;
       }
@@ -1409,7 +1545,8 @@ game_html = """
         let eDmg = Math.max(7, Math.floor(eRoll * 0.9) + currentEnemy.atk);
         if (eRoll === 20) eDmg += 8;
         if (eRoll === 1) eDmg = 4;
-        eDmg = Math.max(2, Math.round(eDmg * damageReductionFactor));
+        eDmg = Math.max(2, Math.round(eDmg * damageReductionFactor * lungeReductionNext));
+        lungeReductionNext = 1.0;
 
         state.hp -= eDmg;
         updateCombatLabels();
@@ -1420,12 +1557,16 @@ game_html = """
           if (state.lives > 0) {
             state.hp = state.maxHp;
             updateCombatLabels();
+            MusicEngine.sfx("hurt");
+            document.getElementById("combatBanter").textContent =
+              "Второй шанс! Ваня переводит дух и снова сжимает рукоять.";
             document.getElementById("combatLog").textContent =
               extraLogPrefix + "Враг выбросил " + eRoll + " (-" + eDmg +
               " HP). Потеряна жизнь! Осталось " + state.lives + " ❤️. Выбирай действие!";
             setCombatButtonsDisabled(false);
             isRolling = false;
           } else {
+            MusicEngine.sfx("hurt");
             document.getElementById("combatLog").textContent =
               "💀 Враг выбросил " + eRoll + " и нанёс смертельный удар! Все 3 жизни потеряны — возврат в начало.";
             setTimeout(function() {
@@ -1440,6 +1581,20 @@ game_html = """
           return false;
         }
 
+        if (eDmg <= 6) {
+          MusicEngine.sfx("heal");
+          document.getElementById("combatBanter").textContent =
+            "Отличный контроль дистанции: враг едва задел Ваню (" + eDmg + " урона).";
+        } else if (eRoll >= 17) {
+          MusicEngine.sfx("hurt");
+          document.getElementById("combatBanter").textContent =
+            "Тяжёлый удар врага (d20 = " + eRoll + ") — время для парирования или зелья!";
+        } else {
+          MusicEngine.sfx("hit");
+          document.getElementById("combatBanter").textContent =
+            "Размен ударами продолжается: враг выбросил " + eRoll + ".";
+        }
+
         document.getElementById("combatLog").textContent =
           extraLogPrefix + currentEnemy.name + " выбросил " + eRoll + " и нанёс " + eDmg + " урона.";
         setCombatButtonsDisabled(false);
@@ -1447,13 +1602,22 @@ game_html = """
         return true;
       }
 
-      document.getElementById("btnRollDice").addEventListener("click", function() {
-        MusicEngine.kick();
+      function executeAttack(isLunge) {
         if (isRolling || !currentEnemy) return;
+        if (isLunge && state.inspiration <= 0) return;
+
         isRolling = true;
         setCombatButtonsDisabled(true);
+        MusicEngine.sfx("dice");
+
+        if (isLunge) {
+          state.inspiration -= 1;
+          lungeReductionNext = 0.55;
+        }
+
         const pDieEl = document.getElementById("playerDie");
         const eDieEl = document.getElementById("enemyDie");
+        pDieEl.classList.remove("crit");
         pDieEl.classList.add("rolling");
         eDieEl.classList.add("rolling");
 
@@ -1467,37 +1631,73 @@ game_html = """
             pDieEl.classList.remove("rolling");
             eDieEl.classList.remove("rolling");
 
-            const pRoll = Math.floor(Math.random() * 20) + 1;
+            let pRoll = Math.floor(Math.random() * 20) + 1;
+            if (isLunge && pRoll < 18) pRoll = Math.min(20, pRoll + 4);
             pDieEl.textContent = pRoll;
 
-            let pDmg = Math.max(4, Math.floor(pRoll * 0.95) + state.atkBonus + parryBonusNext);
-            if (pRoll === 20) pDmg = Math.round(pDmg * 1.75);
-            if (pRoll === 1) pDmg = 3;
+            const isCrit = pRoll === 20;
+            if (isCrit) {
+              pDieEl.classList.add("crit");
+              MusicEngine.sfx("crit");
+              state.inspiration = Math.min(2, state.inspiration + 1);
+              document.getElementById("combatBanter").textContent =
+                CRIT_QUOTES[Math.floor(Math.random() * CRIT_QUOTES.length)];
+            } else if (pRoll >= 14) {
+              state.inspiration = Math.min(2, state.inspiration + 1);
+              document.getElementById("combatBanter").textContent =
+                "Уверенный бросок (" + pRoll + ")! Ваня набирает +1 Вдохновение.";
+            } else if (pRoll <= 4) {
+              document.getElementById("combatBanter").textContent =
+                "Неровный бросок (" + pRoll + ") — стоит прикрыться или дождаться удачного момента.";
+            } else {
+              document.getElementById("combatBanter").textContent =
+                "Клинок Вани находит брешь в защите (" + pRoll + ").";
+            }
+
+            let pDmg = Math.max(4, Math.floor(pRoll * 0.95) + state.atkBonus + parryBonusNext + (isLunge ? 6 : 0));
+            if (isCrit) pDmg = Math.round(pDmg * 1.8) + 4;
+            else if (pRoll === 1) pDmg = 3;
             parryBonusNext = 0;
 
             currentEnemy.hp -= pDmg;
             updateCombatLabels();
 
             if (currentEnemy.hp <= 0) {
+              MusicEngine.sfx("victory");
+              document.getElementById("combatBanter").textContent =
+                "Победа в свалке! Путь дальше открыт.";
               document.getElementById("combatLog").textContent =
-                "🎲 Ваня выбросил " + pRoll + " (урон " + pDmg + ") и победил: " + currentEnemy.name + "!";
+                (isCrit ? "🌟 КРИТ 20! " : "🎲 ") + "Ваня выбросил " + pRoll + " (урон " + pDmg + ") и победил: " + currentEnemy.name + "!";
               state[currentEnemy.flag] = true;
               state.atkBonus += 1;
+              state.inspiration = Math.min(2, state.inspiration + 1);
               updateHud();
               setTimeout(function() {
                 combatOverlay.classList.add("hidden");
                 activeOverlay = "play";
                 isRolling = false;
                 updateHud();
-                setLog("Победа! Двигайся дальше.");
+                setLog("Враг повержен! " + LOCATIONS[state.loc].goal);
                 focusCanvas();
-              }, 1000);
+              }, 1050);
               return;
             }
 
-            enemyTurn(1.0, "🎲 Ваня ударил на " + pDmg + " HP. ");
+            const prefix = (isCrit ? "🌟 КРИТ 20! " : (isLunge ? "⚡ Выпад! " : "🎲 ")) +
+              "Ваня ударил на " + pDmg + " HP. ";
+            enemyTurn(1.0, prefix);
           }
         }, 60);
+      }
+
+      document.getElementById("btnRollDice").addEventListener("click", function() {
+        MusicEngine.kick();
+        executeAttack(false);
+      });
+
+      document.getElementById("btnLungeDice").addEventListener("click", function() {
+        MusicEngine.kick();
+        executeAttack(true);
       });
 
       document.getElementById("btnParryDice").addEventListener("click", function() {
@@ -1505,7 +1705,10 @@ game_html = """
         if (isRolling || !currentEnemy) return;
         isRolling = true;
         setCombatButtonsDisabled(true);
+        MusicEngine.sfx("heal");
         parryBonusNext = 4;
+        document.getElementById("combatBanter").textContent =
+          "Глубокая защита: Ваня гасит часть урона и готовит усиленный ответ.";
         enemyTurn(0.45, "🛡️ Ваня встал в стойку (+4 к след. удару, урон снижен). ");
       });
 
@@ -1514,33 +1717,38 @@ game_html = """
         if (isRolling || !currentEnemy || potionsLeft <= 0) return;
         isRolling = true;
         setCombatButtonsDisabled(true);
+        MusicEngine.sfx("heal");
         potionsLeft -= 1;
         document.getElementById("btnPotionDice").textContent = "🧪 Зелье (" + potionsLeft + ")";
         state.hp = Math.min(state.maxHp, state.hp + 32);
         updateCombatLabels();
+        document.getElementById("combatBanter").textContent =
+          "Целебное зелье возвращает силы (+32 HP)!";
         enemyTurn(1.0, "🧪 Ваня выпил зелье (+32 HP). ");
       });
 
       let activeShrineFlag = null;
       function openShrineModal(flagName) {
+        MusicEngine.sfx("chest");
         activeShrineFlag = flagName;
         activeOverlay = "shrine";
         shrineOverlay.classList.remove("hidden");
       }
 
       function applyShrineChoice(mode) {
+        MusicEngine.sfx("puzzleOk");
         if (activeShrineFlag) state[activeShrineFlag] = true;
         if (mode === "atk") {
           state.atkBonus += 2;
-          setLog("Алтарь усиления: +2 к бонусу атаки.");
+          setLog("Алтарь усиления: +2 к бонусу атаки. " + LOCATIONS[state.loc].goal);
         } else if (mode === "hp") {
           state.maxHp += 25;
           state.hp = state.maxHp;
-          setLog("Алтарь стойкости: +25 к макс. HP и полное лечение.");
+          setLog("Алтарь стойкости: +25 к макс. HP и полное лечение. " + LOCATIONS[state.loc].goal);
         } else {
           state.atkBonus += 1;
           state.hp = Math.min(state.maxHp, state.hp + 15);
-          setLog("Алтарь равновесия: +1 к бонусу атаки и +15 HP.");
+          setLog("Алтарь равновесия: +1 к бонусу атаки и +15 HP. " + LOCATIONS[state.loc].goal);
         }
         updateHud();
         shrineOverlay.classList.add("hidden");
@@ -1553,6 +1761,7 @@ game_html = """
       document.getElementById("shrineFocus").addEventListener("click", function() { applyShrineChoice("focus"); });
 
       function openRiddleModal() {
+        MusicEngine.sfx("dice");
         activeOverlay = "riddle";
         currentRiddleIdx = 0;
         riddleOverlay.classList.remove("hidden");
@@ -1572,19 +1781,22 @@ game_html = """
           b.textContent = opt;
           b.addEventListener("click", function() {
             if (idx === item.correct) {
+              MusicEngine.sfx("puzzleOk");
               currentRiddleIdx++;
               if (currentRiddleIdx < RIDDLES.length) {
                 renderRiddle();
               } else {
                 state.riddlesSolved = true;
                 state.atkBonus += 2;
+                state.inspiration = Math.min(2, state.inspiration + 1);
                 updateHud();
                 riddleOverlay.classList.add("hidden");
                 activeOverlay = "play";
-                setLog("Голем пропустил Ваню (+2 к бонусу атаки).");
+                setLog("Голем пропустил Ваню (+2 к атаке). Иди в портал справа!");
                 focusCanvas();
               }
             } else {
+              MusicEngine.sfx("puzzleErr");
               document.getElementById("riddleQuestion").textContent = "Неверно. Подумай ещё раз: " + item.q;
             }
           });
@@ -1593,6 +1805,7 @@ game_html = """
       }
 
       function openCrystalPuzzle() {
+        MusicEngine.sfx("dice");
         activeOverlay = "crystal";
         resetCrystalSeq();
         crystalPuzzleOverlay.classList.remove("hidden");
@@ -1600,6 +1813,7 @@ game_html = """
 
       function addCrystal(num) {
         if (crystalSeq.length >= 5) return;
+        MusicEngine.sfx("dice");
         if (crystalSeq.length === 0) {
           document.getElementById("crystalPrompt").textContent = CRYSTAL_CLUE_TEXT;
         }
@@ -1608,6 +1822,7 @@ game_html = """
       }
 
       function resetCrystalSeq() {
+        MusicEngine.sfx("hit");
         crystalSeq = [];
         document.getElementById("crystalProgress").textContent = "Выбрано: 0 / 5";
         document.getElementById("crystalPrompt").textContent = CRYSTAL_CLUE_TEXT;
@@ -1617,14 +1832,16 @@ game_html = """
         const target = [1, 4, 5, 2, 3];
         const ok = crystalSeq.length === 5 && crystalSeq.every(function(v, i) { return v === target[i]; });
         if (ok) {
+          MusicEngine.sfx("puzzleOk");
           state.crystalSolved = true;
           state.hp = Math.min(state.maxHp, state.hp + 15);
           updateHud();
           crystalPuzzleOverlay.classList.add("hidden");
           activeOverlay = "play";
-          setLog("Руны выстроены верно. Проход открыт (+15 HP).");
+          setLog("Руны выстроены верно (+15 HP). Проход открыт — иди в портал справа!");
           focusCanvas();
         } else {
+          MusicEngine.sfx("puzzleErr");
           crystalSeq = [];
           document.getElementById("crystalProgress").textContent = "Выбрано: 0 / 5";
           document.getElementById("crystalPrompt").textContent =
@@ -1641,6 +1858,7 @@ game_html = """
       document.getElementById("crysClear").addEventListener("click", resetCrystalSeq);
 
       function openLeverPuzzle() {
+        MusicEngine.sfx("dice");
         activeOverlay = "lever";
         updateLeverLabels();
         leverPuzzleOverlay.classList.remove("hidden");
@@ -1654,6 +1872,7 @@ game_html = """
       }
 
       function toggleSeal(idx) {
+        MusicEngine.sfx("hit");
         leverStates[idx] = !leverStates[idx];
         if (idx === 1) leverStates[0] = !leverStates[0];
         if (idx === 3) leverStates[2] = !leverStates[2];
@@ -1668,14 +1887,16 @@ game_html = """
       document.getElementById("levBtn5").addEventListener("click", function() { toggleSeal(4); });
       document.getElementById("levConfirm").addEventListener("click", function() {
         if (leverStates.every(function(v) { return v === true; })) {
+          MusicEngine.sfx("puzzleOk");
           state.leverSolved = true;
           state.atkBonus += 2;
           updateHud();
           leverPuzzleOverlay.classList.add("hidden");
           activeOverlay = "play";
-          setLog("Механизм открыт (+2 к бонусу атаки).");
+          setLog("Механизм открыт (+2 к атаке). Иди в портал к Тронному Залу!");
           focusCanvas();
         } else {
+          MusicEngine.sfx("puzzleErr");
           document.getElementById("leverStateText").textContent =
             "Механизм не разомкнут — не все рычаги в положении ВВЕРХ.";
         }
@@ -1731,28 +1952,37 @@ game_html = """
           if (!state.chest1Opened && dist(px, py, 124, 92) <= 44) return "[E / Space] Открыть сундук (+15 HP, +1 Атака)";
           if (!state.goblinDefeated && dist(px, py, 320, 124) <= 48) return "[E / Space] Встреча с Лесным Гоблином (d20)";
           if (state.goblinDefeated && px >= 400) return "Иди правее в портал ➔ Руины Древних";
+          if (state.goblinDefeated) return "Гоблин повержен — шагай направо в портал";
         } else if (loc === "ruins") {
           if (!state.shrine1Used && dist(px, py, 152, 88) <= 44) return "[E / Space] Подойти к алтарю улучшений";
           if (!state.skeletonDefeated && dist(px, py, 290, 124) <= 48) return "[E / Space] Встреча со Скелетом-Стражем (d20)";
           if (state.skeletonDefeated && px >= 400) return "Иди правее в портал ➔ Мост Забвения";
+          if (state.skeletonDefeated) return "Страж повержен — направляйся в правый портал";
         } else if (loc === "bridge") {
           if (!state.riddlesSolved && dist(px, py, 240, 114) <= 52) return "[E / Space] Поговорить с Големом";
           if (state.riddlesSolved && px >= 400) return "Иди правее в портал ➔ Зал Кристаллов";
+          if (state.riddlesSolved) return "Загадки решены — иди в портал справа";
         } else if (loc === "crystal") {
           if (!state.crystalSolved && dist(px, py, 240, 116) <= 56) return "[E / Space] Осмотреть алтарь рун";
           if (state.crystalSolved && px >= 400) return "Иди правее в портал ➔ Лавовые Пещеры";
+          if (state.crystalSolved) return "Рунный шифр открыт — иди в портал справа";
         } else if (loc === "cavern") {
           if (!state.chest2Opened && dist(px, py, 152, 88) <= 44) return "[E / Space] Открыть сундук (+20 HP, +2 Атака)";
           if (!state.shrine2Used && dist(px, py, 224, 178) <= 44) return "[E / Space] Подойти к алтарю улучшений";
           if (!state.demonDefeated && dist(px, py, 324, 124) <= 48) return "[E / Space] Встреча с Огненным Демоном (d20)";
           if (state.demonDefeated && px >= 400) return "Иди правее в портал ➔ Врата Лабиринта";
+          if (state.demonDefeated) return "Демон повержен — шагай в портал справа";
         } else if (loc === "labyrinth") {
           if (!state.leverSolved && dist(px, py, 240, 116) <= 56) return "[E / Space] Осмотреть механизм рычагов";
           if (state.leverSolved && px >= 400) return "Иди правее в портал ➔ Тронный Зал Цитадели";
+          if (state.leverSolved) return "Рычаги разблокированы — иди в портал справа";
         } else if (loc === "citadel") {
           if (!state.sorcererDefeated && dist(px, py, 292, 124) <= 52) return "[E / Space] Битва со Злым Колдуном (d20)";
           if (state.sorcererDefeated && !state.artemRescued && dist(px, py, 372, 86) <= 58) {
             return "[E / Space] Освободить Артёма!";
+          }
+          if (state.sorcererDefeated && !state.artemRescued) {
+            return "Колдун повержен — подойди к клетке Артёма справа вверху";
           }
         }
         return "";
@@ -1768,8 +1998,9 @@ game_html = """
             state.chest1Opened = true;
             state.hp = Math.min(state.maxHp, state.hp + 15);
             state.atkBonus += 1;
+            MusicEngine.sfx("chest");
             updateHud();
-            setLog("Сундук открыт! +15 HP и +1 к бонусу атаки.");
+            setLog("Сундук открыт! +15 HP и +1 к бонусу атаки. Теперь сразись с Гоблином.");
             return;
           }
           if (!state.goblinDefeated && dist(px, py, 320, 124) <= 48) {
@@ -1814,6 +2045,7 @@ game_html = """
             state.chest2Opened = true;
             state.hp = Math.min(state.maxHp, state.hp + 20);
             state.atkBonus += 2;
+            MusicEngine.sfx("chest");
             updateHud();
             setLog("Сундук открыт! +20 HP и +2 к бонусу атаки.");
             return;
@@ -1852,6 +2084,7 @@ game_html = """
           }
           if (state.sorcererDefeated && !state.artemRescued && dist(px, py, 372, 86) <= 58) {
             state.artemRescued = true;
+            MusicEngine.sfx("victory");
             updateHud();
             startCutscene([
               {
@@ -1874,7 +2107,7 @@ game_html = """
             return;
           }
         }
-        setLog("Подойди ближе к объекту или врагу и нажми E / Space.");
+        setLog("Подойди ближе к объекту или врагу и нажми E / Space. Подсказка: " + LOCATIONS[loc].goal);
       }
 
       function checkPortal() {
@@ -1914,8 +2147,9 @@ game_html = """
           state.loc = info.next;
           state.px = 34;
           state.py = 120;
+          MusicEngine.sfx("chest");
           updateHud();
-          setLog("Локация: " + LOCATIONS[state.loc].name);
+          setLog(LOCATIONS[state.loc].name + " — " + LOCATIONS[state.loc].goal);
         }
       }
 
