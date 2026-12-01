@@ -139,7 +139,6 @@ game_html = """
       display: none !important;
     }
 
-    /* Фон главного меню в стиле D&D */
     .dnd-menu-bg {
       background-color: #141118;
       background-image:
@@ -186,7 +185,7 @@ game_html = """
       font-weight: bold;
       font-size: 15px;
       letter-spacing: 1px;
-      padding: 11px 22px;
+      padding: 11px 20px;
       background: #6b1d28;
       color: #f7e3b0;
       border: 3px solid #e6b85c;
@@ -219,7 +218,7 @@ game_html = """
     }
 
     .scene-card {
-      width: min(900px, 95vw);
+      width: min(920px, 95vw);
       background: #171b2e;
       border: 3px solid #e6b85c;
       box-shadow: 7px 7px 0px #000000;
@@ -242,15 +241,15 @@ game_html = """
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 28px;
+      gap: 32px;
       background: #0e111f;
       border: 2px solid #493b26;
       padding: 12px;
-      min-height: 184px;
+      min-height: 196px;
     }
     .portrait-canvas {
-      width: 172px;
-      height: 172px;
+      width: 184px;
+      height: 184px;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
@@ -327,7 +326,7 @@ game_html = """
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .coupon-box {
@@ -434,7 +433,7 @@ game_html = """
             <span id="cutsceneStep">1 / 2</span>
           </div>
           <div class="portrait-stage">
-            <canvas class="portrait-canvas" id="cutsceneCanvas" width="104" height="52" style="width: 364px; height: 182px;"></canvas>
+            <canvas class="portrait-canvas" id="cutsceneCanvas" width="128" height="64" style="width: 384px; height: 192px;"></canvas>
           </div>
           <div class="dialogue-box" id="cutsceneText"></div>
           <div id="couponContainer" class="hidden">
@@ -458,12 +457,12 @@ game_html = """
           </div>
           <div class="portrait-stage">
             <div style="text-align: center;">
-              <canvas class="portrait-canvas" id="combatHeroCanvas" width="52" height="52"></canvas>
+              <canvas class="portrait-canvas" id="combatHeroCanvas" width="64" height="64"></canvas>
               <div style="color: #9be7ff; font-weight: bold; margin-top: 4px;" id="combatHeroHpLabel">Ваня: 100 HP</div>
             </div>
             <div style="font-size: 28px; font-weight: bold; color: #e6b85c;">VS</div>
             <div style="text-align: center;">
-              <canvas class="portrait-canvas" id="combatEnemyCanvas" width="52" height="52"></canvas>
+              <canvas class="portrait-canvas" id="combatEnemyCanvas" width="64" height="64"></canvas>
               <div style="color: #ff7597; font-weight: bold; margin-top: 4px;" id="combatEnemyHpLabel">Враг: 36 HP</div>
             </div>
           </div>
@@ -488,7 +487,7 @@ game_html = """
         </div>
       </div>
 
-      <!-- ЗАГАДКИ ГОЛЕМА (без подсказок) -->
+      <!-- ЗАГАДКИ ГОЛЕМА -->
       <div class="overlay hidden" id="riddleOverlay">
         <div class="scene-card">
           <div class="scene-header">
@@ -500,38 +499,41 @@ game_html = """
         </div>
       </div>
 
-      <!-- ГОЛОВОЛОМКА 1: КРИСТАЛЛЫ (без подсказки на решение) -->
+      <!-- ГОЛОВОЛОМКА 1: 4 СТИХИЙНЫХ КРИСТАЛЛА -->
       <div class="overlay hidden" id="crystalPuzzleOverlay">
         <div class="scene-card">
           <div class="scene-header">
-            <span>💎 АЛТАРЬ КРИСТАЛЛОВ</span>
-            <span id="crystalProgress">Ввод: —</span>
+            <span>💎 АЛТАРЬ ЧЕТЫРЁХ СТИХИЙ</span>
+            <span id="crystalProgress">Цепь: 0 / 4</span>
           </div>
           <div class="dialogue-box" id="crystalPrompt">
-            Три кристалла мерцают перед закрытыми вратами. Найди верную последовательность активации.
+            Надпись на стене: «Искра рождает пар, потоп топит пламя, камень держит берег, буря замыкает круг». Собери верную цепь из 4 стихий.
           </div>
           <div class="puzzle-row">
-            <button class="dnd-btn alt" id="crys1" type="button">💎 Кристалл I</button>
-            <button class="dnd-btn" id="crys2" type="button">🔥 Кристалл II</button>
-            <button class="dnd-btn heal" id="crys3" type="button">🌊 Кристалл III</button>
+            <button class="dnd-btn" id="crysFire" type="button">🔥 Огонь</button>
+            <button class="dnd-btn alt" id="crysWater" type="button">💧 Вода</button>
+            <button class="dnd-btn heal" id="crysEarth" type="button">🪨 Земля</button>
+            <button class="dnd-btn" id="crysWind" type="button" style="background:#3e2c6b;">💨 Ветер</button>
+            <button class="dnd-btn alt" id="crysClear" type="button">↺ Сброс</button>
           </div>
         </div>
       </div>
 
-      <!-- ГОЛОВОЛОМКА 2: РЫЧАГИ (без подсказки на решение) -->
+      <!-- ГОЛОВОЛОМКА 2: ПЕЧАТИ И СВЯЗАННЫЕ РЫЧАГИ -->
       <div class="overlay hidden" id="leverPuzzleOverlay">
         <div class="scene-card">
           <div class="scene-header">
-            <span>⚙️ МЕХАНИЗМ ВРАТ</span>
-            <span id="leverHeaderStatus">Три рычага</span>
+            <span>⚙️ МЕХАНИЗМ ЧЕТЫРЁХ ПЕЧАТЕЙ</span>
+            <span id="leverHeaderStatus">Связанный механизм</span>
           </div>
           <div class="dialogue-box" id="leverStateText">
-            Настрой положение трёх рычагов и проверь механизм врат.
+            Древний механизм: каждый рычаг меняет своё положение, а рычаги 2 и 4 связаны — нажатие одного переворачивает соседний. Чтобы открыть врата, все четыре рычага должны смотреть ВВЕРХ.
           </div>
           <div class="puzzle-row">
-            <button class="dnd-btn alt" id="levBtn1" type="button">Рычаг 1: ВНИЗ</button>
-            <button class="dnd-btn alt" id="levBtn2" type="button">Рычаг 2: ВВЕРХ</button>
-            <button class="dnd-btn alt" id="levBtn3" type="button">Рычаг 3: ВНИЗ</button>
+            <button class="dnd-btn alt" id="levBtn1" type="button">Печать 1: ВНИЗ</button>
+            <button class="dnd-btn alt" id="levBtn2" type="button">Печать 2: ВНИЗ</button>
+            <button class="dnd-btn alt" id="levBtn3" type="button">Печать 3: ВВЕРХ</button>
+            <button class="dnd-btn alt" id="levBtn4" type="button">Печать 4: ВНИЗ</button>
             <button class="dnd-btn" id="levConfirm" type="button">🔓 Проверить</button>
           </div>
         </div>
@@ -593,10 +595,12 @@ game_html = """
         r: "#c43648", R: "#8f2232", m: "#833696", M: "#c26ee0",
         b2: "#41a6f6", n: "#382820", lava: "#ff5522", lava2: "#ffaa22",
         cr: "#4fe3c1", cr2: "#a8ffea",
+        // Ваня
         hb: "#e3c598", hbd: "#b59367", sk: "#f2c69b", skd: "#c9966b",
         gl: "#9be7ff", glf: "#241916", ear: "#11131a",
         sj: "#565c6e", sjd: "#383d4b", sjl: "#767e94", tie: "#171a24",
         sw: "#e6f2ff",
+        // Артём
         fb: "#5e432c", fbd: "#3a2718", fc: "#181b26", fcd: "#2c3145",
         eye: "#4a6b5d", lip: "#d98282", heart: "#ff4d6d"
       };
@@ -655,7 +659,8 @@ game_html = """
       let potionsLeft = 2;
       let currentRiddleIdx = 0;
       let crystalSeq = [];
-      let leverStates = [false, true, false];
+      // Начальное состояние 4 печатей: [false, false, true, false]
+      let leverStates = [false, false, true, false];
 
       function updateHud() {
         if (!state) return;
@@ -690,7 +695,7 @@ game_html = """
           artemRescued: false
         };
         crystalSeq = [];
-        leverStates = [false, true, false];
+        leverStates = [false, false, true, false];
         updateHud();
       }
 
@@ -710,178 +715,210 @@ game_html = """
         focusCanvas();
       });
 
-      // Ваня: короткие светлые волосы сверху и по бокам над ушами, усики и бородка
+      // Детальный портрет Вани (64x64): короткая стрижка сверху и по бокам над ушами, усы и короткая бородка
       function drawDetailedVanyaPortrait(targetCtx, ox, oy, t, withSword) {
         const bob = Math.floor(t * 3) % 2;
         function p(x, y, w, h, col) {
           targetCtx.fillStyle = PAL[col] || col;
           targetCtx.fillRect(ox + x, oy + y + bob, w, h);
         }
-        // Пиджак в полоску
-        p(13, 30, 26, 20, "sj");
-        p(16, 30, 1, 20, "sjl");
-        p(20, 30, 1, 20, "sjl");
-        p(31, 30, 1, 20, "sjl");
-        p(35, 30, 1, 20, "sjl");
+        // Пиджак в полоску и складки
+        p(16, 40, 32, 23, "sj");
+        p(16, 40, 3, 23, "sjd");
+        p(45, 40, 3, 23, "sjd");
+        for (let sx = 20; sx <= 42; sx += 4) {
+          p(sx, 40, 1, 23, "sjl");
+        }
         // Рубашка и галстук
-        p(21, 29, 10, 7, "c");
-        p(24, 30, 4, 17, "tie");
-        p(25, 32, 2, 2, "sjl");
+        p(25, 39, 14, 9, "c");
+        p(28, 40, 8, 7, "sjl");
+        p(30, 41, 4, 21, "tie");
+        p(31, 43, 2, 2, "sjl");
         // Шея
-        p(22, 25, 8, 5, "skd");
-        // Короткие волосы сверху и по бокам над ушами
-        p(17, 7, 18, 2, "hb");
-        p(16, 9, 20, 4, "hbd");
-        p(17, 9, 18, 2, "hb");
-        p(16, 12, 2, 3, "hbd");
-        p(34, 12, 2, 3, "hbd");
+        p(28, 34, 8, 6, "skd");
+        p(29, 34, 6, 5, "sk");
+
+        // Короткие светло-русые волосы сверху всей головы и по бокам над ушами
+        p(21, 9, 22, 3, "hb");
+        p(20, 12, 24, 4, "hb");
+        p(22, 9, 5, 2, "c");
+        p(28, 10, 6, 2, "hbd");
+        p(36, 10, 5, 2, "hb");
+        // Боковые пряди над ушами (чётко ограничены по высоте и ширине)
+        p(20, 15, 3, 4, "hbd");
+        p(41, 15, 3, 4, "hbd");
+        p(21, 15, 2, 2, "hb");
+        p(41, 15, 2, 2, "hb");
+
         // Лицо
-        p(17, 13, 18, 13, "sk");
-        p(17, 20, 2, 5, "skd");
-        p(33, 20, 2, 5, "skd");
-        // Уши по бокам (ниже волос)
-        p(15, 16, 2, 4, "skd");
-        p(35, 16, 2, 4, "skd");
-        // Очки
-        p(18, 14, 7, 5, "glf");
-        p(19, 15, 5, 3, "gl");
-        p(20, 15, 2, 1, "c");
-        p(25, 16, 2, 1, "glf");
-        p(27, 14, 7, 5, "glf");
-        p(28, 15, 5, 3, "gl");
-        p(29, 15, 2, 1, "c");
-        // Усики и бородка
-        p(21, 20, 10, 2, "hbd");
-        p(22, 22, 8, 1, "sk");
-        p(22, 23, 8, 3, "hb");
-        p(23, 26, 6, 1, "hbd");
+        p(22, 16, 20, 18, "sk");
+        p(22, 26, 2, 7, "skd");
+        p(40, 26, 2, 7, "skd");
+        // Уши ниже линии волос
+        p(20, 20, 2, 5, "skd");
+        p(42, 20, 2, 5, "skd");
+
+        // Очки в оправе с бликами
+        p(23, 18, 8, 6, "glf");
+        p(24, 19, 6, 4, "gl");
+        p(25, 19, 2, 2, "c");
+        p(31, 20, 2, 2, "glf");
+        p(33, 18, 8, 6, "glf");
+        p(34, 19, 6, 4, "gl");
+        p(35, 19, 2, 2, "c");
+
+        // Нос
+        p(31, 22, 2, 4, "skd");
+        p(32, 25, 2, 1, "sk");
+
+        // Короткие усы и короткая бородка
+        p(26, 27, 12, 2, "hbd");
+        p(27, 27, 10, 1, "hb");
+        p(28, 29, 8, 1, "sk");
+        p(27, 30, 10, 4, "hb");
+        p(28, 30, 8, 2, "hbd");
+        p(29, 34, 6, 1, "hbd");
 
         if (withSword) {
           const swBob = (Math.floor(t * 6) % 2) * -1;
           targetCtx.fillStyle = PAL.Y;
-          targetCtx.fillRect(ox + 40, oy + 27 + swBob, 6, 2);
+          targetCtx.fillRect(ox + 51, oy + 36 + swBob, 8, 2);
           targetCtx.fillStyle = PAL.t;
-          targetCtx.fillRect(ox + 42, oy + 29 + swBob, 2, 5);
+          targetCtx.fillRect(ox + 54, oy + 38 + swBob, 2, 7);
           targetCtx.fillStyle = PAL.sw;
-          targetCtx.fillRect(ox + 42, oy + 8 + swBob, 2, 19);
+          targetCtx.fillRect(ox + 54, oy + 10 + swBob, 2, 26);
           targetCtx.fillStyle = PAL.c;
-          targetCtx.fillRect(ox + 42, oy + 8 + swBob, 1, 17);
+          targetCtx.fillRect(ox + 54, oy + 10 + swBob, 1, 24);
         }
       }
 
+      // Детальный портрет Артёма (64x64): выразительная чёлка, проработанное лицо и высокий воротник
       function drawDetailedArtemPortrait(targetCtx, ox, oy, t) {
         const bob = Math.floor(t * 3) % 2;
         function p(x, y, w, h, col) {
           targetCtx.fillStyle = PAL[col] || col;
           targetCtx.fillRect(ox + x, oy + y + bob, w, h);
         }
-        p(12, 26, 28, 24, "fc");
-        p(14, 24, 24, 7, "fcd");
-        p(16, 25, 20, 5, "fc");
-        p(17, 11, 18, 14, "sk");
-        p(17, 20, 2, 5, "skd");
-        p(33, 20, 2, 5, "skd");
-        p(17, 7, 18, 5, "fb");
-        p(17, 10, 18, 3, "fbd");
-        p(19, 16, 3, 2, "eye");
-        p(20, 16, 1, 1, "c");
-        p(30, 16, 3, 2, "eye");
-        p(31, 16, 1, 1, "c");
-        p(23, 21, 6, 2, "lip");
+        // Куртка и высокий воротник со складками
+        p(15, 35, 34, 28, "fc");
+        p(18, 32, 28, 9, "fcd");
+        p(20, 33, 24, 6, "fc");
+        p(17, 36, 3, 24, "fcd");
+        p(44, 36, 3, 24, "fcd");
+        p(24, 42, 16, 2, "fcd");
+        p(31, 42, 2, 20, "fcd");
+
+        // Лицо
+        p(22, 14, 20, 19, "sk");
+        p(22, 25, 2, 7, "skd");
+        p(40, 25, 2, 7, "skd");
+        p(20, 20, 2, 5, "skd");
+        p(42, 20, 2, 5, "skd");
+
+        // Объёмная чёлка набок с прядями
+        p(21, 8, 22, 4, "fb");
+        p(20, 12, 24, 4, "fbd");
+        p(21, 12, 7, 5, "fb");
+        p(28, 12, 6, 4, "fbd");
+        p(34, 12, 8, 5, "fb");
+        p(36, 15, 4, 3, "fbd");
+        p(23, 15, 4, 2, "fbd");
+
+        // Брови, глаза и губы
+        p(24, 18, 6, 1, "fbd");
+        p(34, 18, 6, 1, "fbd");
+        p(25, 20, 4, 3, "eye");
+        p(26, 20, 2, 1, "c");
+        p(35, 20, 4, 3, "eye");
+        p(36, 20, 2, 1, "c");
+        p(31, 23, 2, 3, "skd");
+        p(28, 28, 8, 2, "lip");
+        p(29, 28, 6, 1, "heart");
       }
 
-      // Детализированные портреты врагов (52x52)
+      // Детализированные портреты монстров (64x64)
       function drawEnemyPortrait(targetCtx, type, t) {
-        targetCtx.clearRect(0, 0, 52, 52);
+        targetCtx.clearRect(0, 0, 64, 64);
         const bob = Math.floor(t * 4) % 2;
         function p(x, y, w, h, col) {
           targetCtx.fillStyle = PAL[col] || col;
           targetCtx.fillRect(x, y + bob, w, h);
         }
         if (type === "goblin") {
-          // Уши и голова
-          p(7, 15, 7, 4, "G");
-          p(8, 16, 5, 2, "g");
-          p(38, 15, 7, 4, "G");
-          p(39, 16, 5, 2, "g");
-          p(15, 9, 22, 17, "g");
-          p(16, 9, 20, 3, "G");
-          p(16, 24, 20, 2, "d");
-          // Брови, глаза, клыки
-          p(18, 14, 5, 2, "d");
-          p(29, 14, 5, 2, "d");
-          p(19, 16, 4, 3, "r");
-          p(20, 16, 2, 1, "y");
-          p(29, 16, 4, 3, "r");
-          p(30, 16, 2, 1, "y");
-          p(19, 22, 14, 2, "d");
-          p(21, 22, 2, 3, "c");
-          p(30, 22, 2, 3, "c");
-          // Кожаный жилет и кинжал
-          p(13, 27, 26, 21, "t");
-          p(15, 29, 22, 19, "b");
-          p(24, 27, 4, 21, "T");
-          p(41, 24, 2, 14, "sw");
-          p(39, 36, 6, 2, "y");
+          p(8, 19, 9, 5, "G");
+          p(9, 20, 7, 3, "g");
+          p(47, 19, 9, 5, "G");
+          p(48, 20, 7, 3, "g");
+          p(18, 11, 28, 22, "g");
+          p(19, 11, 26, 4, "G");
+          p(19, 30, 26, 3, "d");
+          p(22, 17, 7, 2, "d");
+          p(35, 17, 7, 2, "d");
+          p(23, 19, 5, 4, "r");
+          p(24, 19, 2, 2, "y");
+          p(36, 19, 5, 4, "r");
+          p(37, 19, 2, 2, "y");
+          p(24, 27, 16, 2, "d");
+          p(26, 27, 2, 4, "c");
+          p(36, 27, 2, 4, "c");
+          p(15, 34, 34, 26, "t");
+          p(18, 36, 28, 24, "b");
+          p(30, 34, 4, 26, "T");
+          p(50, 28, 3, 18, "sw");
+          p(48, 44, 7, 2, "y");
         } else if (type === "skeleton") {
-          // Череп с трещинами и короной стража
-          p(17, 7, 18, 16, "c");
-          p(18, 8, 16, 2, "S");
-          p(22, 8, 2, 5, "s");
-          p(19, 13, 5, 5, "k");
-          p(28, 13, 5, 5, "k");
-          p(20, 14, 2, 2, "r");
-          p(29, 14, 2, 2, "r");
-          p(25, 18, 2, 2, "s");
-          p(20, 21, 12, 3, "S");
-          p(22, 21, 2, 3, "k");
-          p(26, 21, 2, 3, "k");
-          p(30, 21, 2, 3, "k");
-          // Грудная клетка и броня
-          p(13, 26, 26, 22, "s");
-          p(15, 28, 22, 20, "S");
-          p(19, 30, 14, 2, "c");
-          p(19, 35, 14, 2, "c");
-          p(19, 40, 14, 2, "c");
-          p(25, 28, 2, 18, "s");
+          p(21, 9, 22, 20, "c");
+          p(22, 10, 20, 3, "S");
+          p(27, 10, 2, 6, "s");
+          p(35, 11, 2, 5, "s");
+          p(24, 16, 6, 6, "k");
+          p(34, 16, 6, 6, "k");
+          p(25, 17, 3, 3, "r");
+          p(35, 17, 3, 3, "r");
+          p(31, 23, 2, 3, "s");
+          p(25, 27, 14, 3, "S");
+          p(27, 27, 2, 3, "k");
+          p(31, 27, 2, 3, "k");
+          p(35, 27, 2, 3, "k");
+          p(16, 33, 32, 27, "s");
+          p(19, 35, 26, 25, "S");
+          p(24, 38, 16, 2, "c");
+          p(24, 44, 16, 2, "c");
+          p(24, 50, 16, 2, "c");
+          p(31, 35, 2, 22, "s");
         } else if (type === "demon") {
-          // Рога и морда демона
-          p(12, 4, 4, 8, "y");
-          p(14, 7, 3, 6, "Y");
-          p(36, 4, 4, 8, "y");
-          p(35, 7, 3, 6, "Y");
-          p(15, 11, 22, 16, "r");
-          p(16, 11, 20, 3, "R");
-          p(18, 15, 5, 3, "y");
-          p(19, 16, 2, 1, "k");
-          p(29, 15, 5, 3, "y");
-          p(30, 16, 2, 1, "k");
-          p(20, 22, 12, 3, "k");
-          p(21, 22, 2, 3, "c");
-          p(29, 22, 2, 3, "c");
-          // Огненный плащ и броня
-          p(11, 28, 30, 20, "R");
-          p(14, 30, 24, 18, "r");
-          p(21, 30, 10, 18, "O");
-          p(23, 33, 6, 12, "lava2");
+          p(14, 5, 5, 10, "y");
+          p(17, 9, 4, 7, "Y");
+          p(45, 5, 5, 10, "y");
+          p(43, 9, 4, 7, "Y");
+          p(19, 14, 26, 20, "r");
+          p(20, 14, 24, 3, "R");
+          p(22, 19, 6, 4, "y");
+          p(24, 20, 2, 2, "k");
+          p(36, 19, 6, 4, "y");
+          p(38, 20, 2, 2, "k");
+          p(25, 28, 14, 3, "k");
+          p(27, 28, 2, 4, "c");
+          p(35, 28, 2, 4, "c");
+          p(14, 35, 36, 25, "R");
+          p(17, 37, 30, 23, "r");
+          p(26, 37, 12, 23, "O");
+          p(29, 41, 6, 15, "lava2");
         } else {
-          // Остроконечный колпак, маска и посох колдуна
-          p(22, 2, 8, 4, "m");
-          p(18, 6, 16, 5, "m");
-          p(12, 11, 28, 3, "M");
-          p(16, 14, 20, 12, "skd");
-          p(18, 17, 5, 2, "r");
-          p(29, 17, 5, 2, "r");
-          p(21, 22, 10, 2, "k");
-          // Мантия с золотым узором
-          p(11, 27, 30, 21, "m");
-          p(14, 29, 24, 19, "M");
-          p(23, 27, 6, 21, "y");
-          p(25, 30, 2, 15, "O");
-          // Посох с кристаллом
-          p(41, 14, 2, 34, "t");
-          p(39, 9, 6, 6, "M");
-          p(41, 11, 2, 2, "c");
+          p(28, 2, 8, 5, "m");
+          p(23, 7, 18, 6, "m");
+          p(15, 13, 34, 4, "M");
+          p(20, 17, 24, 15, "skd");
+          p(23, 21, 6, 3, "r");
+          p(35, 21, 6, 3, "r");
+          p(26, 28, 12, 2, "k");
+          p(14, 33, 36, 27, "m");
+          p(17, 35, 30, 25, "M");
+          p(29, 33, 6, 27, "y");
+          p(31, 37, 2, 19, "O");
+          p(51, 17, 3, 43, "t");
+          p(49, 11, 7, 7, "M");
+          p(51, 13, 3, 3, "c");
         }
       }
 
@@ -1154,25 +1191,26 @@ game_html = """
         });
       }
 
+      // Головоломка 1: цепь из 4 стихий: fire -> water -> earth -> wind
       function openCrystalPuzzle() {
         activeOverlay = "crystal";
         crystalSeq = [];
-        document.getElementById("crystalProgress").textContent = "Ввод: —";
+        document.getElementById("crystalProgress").textContent = "Цепь: 0 / 4";
         document.getElementById("crystalPrompt").textContent =
-          "Три кристалла мерцают перед закрытыми вратами. Найди верную последовательность активации.";
+          "Надпись на стене: «Искра рождает пар, потоп топит пламя, камень держит берег, буря замыкает круг». Собери верную цепь из 4 стихий.";
         crystalPuzzleOverlay.classList.remove("hidden");
       }
 
-      function pressCrystal(num) {
-        crystalSeq.push(num);
-        const target = [1, 3, 2];
-        document.getElementById("crystalProgress").textContent = "Ввод: " + crystalSeq.join(" - ");
+      function pressCrystal(elem) {
+        crystalSeq.push(elem);
+        const target = ["fire", "water", "earth", "wind"];
+        document.getElementById("crystalProgress").textContent = "Цепь: " + crystalSeq.length + " / 4";
         for (let i = 0; i < crystalSeq.length; i++) {
           if (crystalSeq[i] !== target[i]) {
             crystalSeq = [];
-            document.getElementById("crystalProgress").textContent = "Сброс";
+            document.getElementById("crystalProgress").textContent = "Цепь: 0 / 4";
             document.getElementById("crystalPrompt").textContent =
-              "Кристаллы погасли. Попробуй другую комбинацию.";
+              "Стихии вошли в диссонанс и погасли. Переосмысли надпись на стене и начни заново.";
             return;
           }
         }
@@ -1182,44 +1220,58 @@ game_html = """
           updateHud();
           crystalPuzzleOverlay.classList.add("hidden");
           activeOverlay = "play";
-          setLog("Кристаллы открыли проход (+20 HP).");
+          setLog("Четыре стихии замкнули круг! Проход открыт (+20 HP).");
           focusCanvas();
         }
       }
 
-      document.getElementById("crys1").addEventListener("click", function() { pressCrystal(1); });
-      document.getElementById("crys2").addEventListener("click", function() { pressCrystal(2); });
-      document.getElementById("crys3").addEventListener("click", function() { pressCrystal(3); });
+      document.getElementById("crysFire").addEventListener("click", function() { pressCrystal("fire"); });
+      document.getElementById("crysWater").addEventListener("click", function() { pressCrystal("water"); });
+      document.getElementById("crysEarth").addEventListener("click", function() { pressCrystal("earth"); });
+      document.getElementById("crysWind").addEventListener("click", function() { pressCrystal("wind"); });
+      document.getElementById("crysClear").addEventListener("click", function() {
+        crystalSeq = [];
+        document.getElementById("crystalProgress").textContent = "Цепь: 0 / 4";
+      });
 
+      // Головоломка 2: связанные печати (цель: все 4 = true)
       function openLeverPuzzle() {
         activeOverlay = "lever";
         updateLeverLabels();
-        document.getElementById("leverStateText").textContent =
-          "Настрой положение трёх рычагов и проверь механизм врат.";
         leverPuzzleOverlay.classList.remove("hidden");
       }
 
       function updateLeverLabels() {
-        document.getElementById("levBtn1").textContent = "Рычаг 1: " + (leverStates[0] ? "ВВЕРХ" : "ВНИЗ");
-        document.getElementById("levBtn2").textContent = "Рычаг 2: " + (leverStates[1] ? "ВВЕРХ" : "ВНИЗ");
-        document.getElementById("levBtn3").textContent = "Рычаг 3: " + (leverStates[2] ? "ВВЕРХ" : "ВНИЗ");
+        for (let i = 0; i < 4; i++) {
+          const btn = document.getElementById("levBtn" + (i + 1));
+          btn.textContent = "Печать " + (i + 1) + ": " + (leverStates[i] ? "ВВЕРХ" : "ВНИЗ");
+        }
       }
 
-      document.getElementById("levBtn1").addEventListener("click", function() { leverStates[0] = !leverStates[0]; updateLeverLabels(); });
-      document.getElementById("levBtn2").addEventListener("click", function() { leverStates[1] = !leverStates[1]; updateLeverLabels(); });
-      document.getElementById("levBtn3").addEventListener("click", function() { leverStates[2] = !leverStates[2]; updateLeverLabels(); });
+      function toggleSeal(idx) {
+        leverStates[idx] = !leverStates[idx];
+        // Связь печатей 2 и 4
+        if (idx === 1) leverStates[3] = !leverStates[3];
+        if (idx === 3) leverStates[1] = !leverStates[1];
+        updateLeverLabels();
+      }
+
+      document.getElementById("levBtn1").addEventListener("click", function() { toggleSeal(0); });
+      document.getElementById("levBtn2").addEventListener("click", function() { toggleSeal(1); });
+      document.getElementById("levBtn3").addEventListener("click", function() { toggleSeal(2); });
+      document.getElementById("levBtn4").addEventListener("click", function() { toggleSeal(3); });
       document.getElementById("levConfirm").addEventListener("click", function() {
-        if (leverStates[0] === true && leverStates[1] === false && leverStates[2] === true) {
+        if (leverStates.every(function(v) { return v === true; })) {
           state.leverSolved = true;
           state.atkBonus += 3;
           updateHud();
           leverPuzzleOverlay.classList.add("hidden");
           activeOverlay = "play";
-          setLog("Врата лабиринта открыты (+3 к бонусу атаки).");
+          setLog("Все четыре печати подняты! Врата в Тронный Зал открыты (+3 к бонусу атаки).");
           focusCanvas();
         } else {
           document.getElementById("leverStateText").textContent =
-            "Механизм не сработал. Измени положение рычагов и проверь снова.";
+            "Механизм замер — не все печати подняты ВВЕРХ. Помни о связке печатей 2 и 4.";
         }
       });
 
@@ -1277,14 +1329,14 @@ game_html = """
           if (!state.riddlesSolved && dist(px, py, 240, 114) <= 52) return "[E / Space] Поговорить с Големом";
           if (state.riddlesSolved && px >= 400) return "Иди правее в портал ➔ Зал Кристаллов";
         } else if (loc === "crystal") {
-          if (!state.crystalSolved && dist(px, py, 240, 116) <= 56) return "[E / Space] Осмотреть алтарь кристаллов";
+          if (!state.crystalSolved && dist(px, py, 240, 116) <= 56) return "[E / Space] Осмотреть алтарь стихий";
           if (state.crystalSolved && px >= 400) return "Иди правее в портал ➔ Лавовые Пещеры";
         } else if (loc === "cavern") {
           if (!state.chest2Opened && dist(px, py, 152, 88) <= 44) return "[E / Space] Открыть сундук (+40 HP, +3 Атака)";
           if (!state.demonDefeated && dist(px, py, 324, 124) <= 48) return "[E / Space] Встреча с Огненным Демоном (d20)";
           if (state.demonDefeated && px >= 400) return "Иди правее в портал ➔ Врата Лабиринта";
         } else if (loc === "labyrinth") {
-          if (!state.leverSolved && dist(px, py, 240, 116) <= 56) return "[E / Space] Подойти к рычагам";
+          if (!state.leverSolved && dist(px, py, 240, 116) <= 56) return "[E / Space] Осмотреть механизм печатей";
           if (state.leverSolved && px >= 400) return "Иди правее в портал ➔ Тронный Зал Цитадели";
         } else if (loc === "citadel") {
           if (!state.sorcererDefeated && dist(px, py, 292, 124) <= 52) return "[E / Space] Битва со Злым Колдуном (d20)";
@@ -1426,7 +1478,7 @@ game_html = """
           }
           if (state.loc === "crystal" && !state.crystalSolved) {
             state.px = info.portalX - 10;
-            setLog("Сначала реши головоломку с кристаллами!");
+            setLog("Сначала собери цепь из четырёх стихий!");
             return;
           }
           if (state.loc === "cavern" && !state.demonDefeated) {
@@ -1436,7 +1488,7 @@ game_html = """
           }
           if (state.loc === "labyrinth" && !state.leverSolved) {
             state.px = info.portalX - 10;
-            setLog("Сначала настрой рычаги!");
+            setLog("Сначала подними все четыре печати!");
             return;
           }
           state.loc = info.next;
@@ -1532,7 +1584,11 @@ game_html = """
               else if ((x * 5 + y * 17) % 31 === 0) rect(x, y, 1, 2, "d");
             }
           }
-          // Кусты и камни по поляне
+          // Грибы, кусты и камни
+          [[92, 64], [244, 58], [380, 62]].forEach(function(m) {
+            rect(m[0] + 2, m[1] + 3, 2, 3, "c");
+            rect(m[0], m[1], 6, 3, "r");
+          });
           [[64, 54], [210, 48], [390, 56], [82, 212], [230, 216], [395, 210]].forEach(function(b) {
             rect(b[0], b[1] + 4, 16, 8, "d");
             rect(b[0] + 2, b[1], 12, 8, "G");
@@ -1577,10 +1633,10 @@ game_html = """
               rect(x, y, 5, 5, (x + y) % 12 === 0 ? "g" : "sh");
             }
           }
-          // Древние плиты и обломки стен
           [[116, 52], [224, 52], [320, 52], [116, 196], [224, 196], [320, 196]].forEach(function(st) {
             rect(st[0], st[1], 18, 10, "s");
             rect(st[0] + 2, st[1] + 2, 14, 6, "S");
+            rect(st[0] + 5, st[1] + 4, 6, 2, "k");
           });
           for (let x = 16; x < W - 24; x++) {
             for (let dy = -18; dy <= 18; dy++) {
@@ -1591,6 +1647,7 @@ game_html = """
             rect(cx, 32, 20, 44, "S");
             rect(cx + 4, 36, 12, 36, "c");
             rect(cx + 6, 44, 8, 2, "s");
+            rect(cx + 6, 56, 8, 2, "s");
             rect(cx + 8, 24, 4, 7, (phase + i) % 2 === 0 ? "O" : "y");
             rect(cx, 188, 20, 40, "S");
             rect(cx + 4, 192, 12, 32, "c");
@@ -1613,7 +1670,6 @@ game_html = """
               if ((x + y) % 15 === 0) rect(x, y, 2, 1, "G");
             }
           }
-          // Береговые камни и камыши
           [[54, 68], [134, 182], [336, 70], [388, 184]].forEach(function(r) {
             rect(r[0], r[1], 14, 9, "S");
             rect(r[0] + 2, r[1] + 2, 10, 5, "c");
@@ -1656,7 +1712,6 @@ game_html = """
               rect(x, y, 14, 14, (x + y) % 32 === 0 ? "s" : "d");
             }
           }
-          // Жаровни и рунные колонны по углам
           [[56, 46], [404, 46], [56, 206], [404, 206]].forEach(function(pt) {
             rect(pt[0], pt[1], 14, 14, "S");
             rect(pt[0] + 4, pt[1] + 2, 6, 6, phase % 2 === 0 ? "O" : "y");
@@ -1664,16 +1719,14 @@ game_html = """
           for (let x = 16; x < W - 24; x++) {
             for (let dy = -16; dy <= 16; dy++) rect(x, 132 + dy, 1, 1, (x + dy) % 8 === 0 ? "cr" : "S");
           }
-          // Постаменты и кристаллы
-          rect(136, 86, 20, 8, "S");
-          rect(230, 86, 20, 8, "S");
-          rect(324, 86, 20, 8, "S");
-          rect(141, 64, 10, 22, state.crystalSolved ? "cr2" : "cr");
-          rect(235, 64, 10, 22, state.crystalSolved ? "cr2" : "lava2");
-          rect(329, 64, 10, 22, state.crystalSolved ? "cr2" : "b2");
+          // Четыре алтарных постамента и кристалла
+          [116, 188, 260, 332].forEach(function(cx, i) {
+            const cols = ["lava", "b2", "G", "M"];
+            rect(cx - 2, 86, 18, 8, "S");
+            rect(cx + 2, 64, 10, 22, state.crystalSolved ? "cr2" : cols[i]);
+          });
         } else if (loc === "cavern") {
           rect(0, 0, W, H, "T");
-          // Островки породы и трещины в пещере
           [[76, 68], [220, 68], [364, 68], [92, 184], [244, 184], [372, 184]].forEach(function(rk) {
             rect(rk[0], rk[1], 22, 12, "k");
             rect(rk[0] + 3, rk[1] + 2, 16, 8, "s");
@@ -1699,7 +1752,6 @@ game_html = """
           }
         } else if (loc === "labyrinth") {
           rect(0, 0, W, H, "k");
-          // Стены лабиринта и факелы
           for (let x = 24; x < W - 24; x += 24) {
             rect(x, 24, 12, 56, "S");
             rect(x + 2, 26, 8, 52, "s");
@@ -1713,28 +1765,54 @@ game_html = """
           for (let x = 16; x < W - 24; x++) {
             for (let dy = -16; dy <= 16; dy++) rect(x, 132 + dy, 1, 1, (x + dy) % 10 === 0 ? "Y" : "s");
           }
-          [160, 236, 312].forEach(function(lx, idx) {
+          [136, 196, 256, 316].forEach(function(lx, idx) {
             rect(lx, 84, 8, 12, "S");
             rect(lx + 3, leverStates[idx] ? 74 : 94, 2, 10, state.leverSolved ? "G" : "y");
           });
         } else if (loc === "citadel") {
-          rect(0, 0, W, H, "s");
-          for (let y = 16; y < H - 16; y += 12) {
-            for (let x = 16; x < W - 16; x += 12) {
-              rect(x, y, 10, 10, (x + y) % 24 === 0 ? "S" : "s");
+          // Богатый тронный зал: узорчатый каменный пол, трон, знамёна, колонны с огнём
+          rect(0, 0, W, H, "k");
+          for (let y = 12; y < H - 12; y += 16) {
+            for (let x = 12; x < W - 12; x += 16) {
+              const tileCol = ((x + y) / 16) % 2 === 0 ? "s" : "S";
+              rect(x, y, 15, 15, tileCol);
+              rect(x + 2, y + 2, 11, 11, "k");
             }
           }
-          // Колонны тронного зала и красные ковровые дорожки
-          [[76, 42], [184, 42], [292, 42], [76, 206], [184, 206], [292, 206]].forEach(function(cl) {
-            rect(cl[0], cl[1], 14, 22, "S");
-            rect(cl[0] + 3, cl[1] + 3, 8, 16, "c");
-            rect(cl[0] + 5, cl[1] - 6, 4, 6, phase % 2 === 0 ? "O" : "y");
+          // Возвышение и трон Злого Колдуна
+          rect(266, 88, 56, 88, "S");
+          rect(272, 94, 44, 76, "s");
+          rect(282, 102, 24, 34, "R");
+          rect(286, 106, 16, 26, "m");
+          rect(280, 134, 28, 8, "y");
+
+          // Бордовые знамёна на стенах
+          [116, 212].forEach(function(bx) {
+            rect(bx, 18, 22, 4, "y");
+            rect(bx + 2, 22, 18, 20, "R");
+            rect(bx + 4, 22, 14, 17, "r");
+            rect(bx + 9, 26, 4, 8, "y");
           });
-          for (let x = 20; x < 340; x++) {
+
+          // Массивные колонны с факелами
+          [[76, 42], [184, 42], [292, 42], [76, 206], [184, 206], [292, 206]].forEach(function(cl) {
+            rect(cl[0] - 2, cl[1] - 2, 20, 26, "k");
+            rect(cl[0], cl[1], 16, 22, "S");
+            rect(cl[0] + 3, cl[1] + 3, 10, 16, "c");
+            rect(cl[0] + 5, cl[1] + 5, 6, 12, "s");
+            rect(cl[0] + 5, cl[1] - 8, 6, 7, phase % 2 === 0 ? "O" : "lava2");
+            rect(cl[0] + 6, cl[1] - 6, 4, 4, "y");
+          });
+
+          // Ковровая дорожка с золотой каймой
+          for (let x = 20; x < 330; x++) {
             for (let dy = -12; dy <= 12; dy++) {
-              rect(x, 132 + dy, 1, 1, Math.abs(dy) >= 11 ? "y" : (Math.abs(dy) === 10 ? "R" : "r"));
+              const col = Math.abs(dy) === 12 ? "y" : (Math.abs(dy) === 11 ? "R" : ((x % 16 === 0 && dy === 0) ? "Y" : "r"));
+              rect(x, 132 + dy, 1, 1, col);
             }
           }
+
+          // Клетка с Артёмом
           rect(352, 64, 52, 48, "k");
           drawArtemOnMap(368, 76, phase % 2);
           for (let x = 352; x <= 404; x++) {
@@ -1748,6 +1826,7 @@ game_html = """
             rect(352, y, 2, 1, "y");
             rect(402, y, 2, 1, "y");
           }
+
           if (!state.sorcererDefeated) {
             drawSpriteScaled([
               "...mmm...",
@@ -1776,35 +1855,35 @@ game_html = """
 
       function renderOverlayCanvases(t) {
         if (activeOverlay === "cutscene" && cutsceneQueue[cutsceneIndex]) {
-          cutCtx.clearRect(0, 0, 104, 52);
+          cutCtx.clearRect(0, 0, 128, 64);
           const slide = cutsceneQueue[cutsceneIndex];
           const sc = slide.scene;
           if (sc === "vanya_alone") {
-            drawDetailedVanyaPortrait(cutCtx, 31, 1, t, false);
+            drawDetailedVanyaPortrait(cutCtx, 32, 0, t, false);
           } else if (sc === "vanya_sword") {
-            drawDetailedVanyaPortrait(cutCtx, 29, 1, t, true);
+            drawDetailedVanyaPortrait(cutCtx, 30, 0, t, true);
           } else if (sc === "vs_enemy") {
-            drawDetailedVanyaPortrait(cutCtx, 6, 1, t, true);
+            drawDetailedVanyaPortrait(cutCtx, 4, 0, t, true);
             drawEnemyPortrait(combatEnemyCtx, slide.enemyType, t);
-            cutCtx.drawImage(combatEnemyCtx.canvas, 52, 0);
+            cutCtx.drawImage(combatEnemyCtx.canvas, 60, 0);
           } else if (sc === "reunion") {
-            drawDetailedVanyaPortrait(cutCtx, 8, 1, t, false);
-            drawDetailedArtemPortrait(cutCtx, 50, 1, t);
+            drawDetailedVanyaPortrait(cutCtx, 8, 0, t, false);
+            drawDetailedArtemPortrait(cutCtx, 56, 0, t);
           } else if (sc === "kiss") {
             const lean = Math.floor(t * 2) % 2;
-            drawDetailedVanyaPortrait(cutCtx, 15 + lean, 1, t, false);
-            drawDetailedArtemPortrait(cutCtx, 42 - lean, 1, t);
+            drawDetailedVanyaPortrait(cutCtx, 18 + lean, 0, t, false);
+            drawDetailedArtemPortrait(cutCtx, 46 - lean, 0, t);
             cutCtx.fillStyle = PAL.heart;
-            const hy = 4 - (Math.floor(t * 4) % 3);
-            cutCtx.fillRect(50, hy, 2, 2);
-            cutCtx.fillRect(54, hy, 2, 2);
-            cutCtx.fillRect(49, hy + 2, 8, 2);
-            cutCtx.fillRect(51, hy + 4, 4, 2);
-            cutCtx.fillRect(52, hy + 6, 2, 1);
+            const hy = 5 - (Math.floor(t * 4) % 3);
+            cutCtx.fillRect(61, hy, 2, 2);
+            cutCtx.fillRect(65, hy, 2, 2);
+            cutCtx.fillRect(60, hy + 2, 8, 2);
+            cutCtx.fillRect(62, hy + 4, 4, 2);
+            cutCtx.fillRect(63, hy + 6, 2, 1);
           }
         } else if (activeOverlay === "combat" && currentEnemy) {
-          combatHeroCtx.clearRect(0, 0, 52, 52);
-          drawDetailedVanyaPortrait(combatHeroCtx, 1, 1, t, true);
+          combatHeroCtx.clearRect(0, 0, 64, 64);
+          drawDetailedVanyaPortrait(combatHeroCtx, 0, 0, t, true);
           drawEnemyPortrait(combatEnemyCtx, currentEnemy.type, t);
         }
       }
