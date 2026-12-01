@@ -11,10 +11,14 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    #MainMenu, header, footer {visibility: hidden;}
-    .stApp {
-        background-color: #090a10;
-        overflow: hidden;
+    #MainMenu, header, footer, [data-testid="stToolbar"], [data-testid="stDecoration"] {
+        display: none !important;
+    }
+    .stApp, [data-testid="stAppViewContainer"] {
+        background-color: #090a10 !important;
+        overflow: hidden !important;
+        padding: 0 !important;
+        margin: 0 !important;
     }
     .main .block-container {
         padding: 0 !important;
@@ -24,10 +28,12 @@ st.markdown(
         height: 100vh !important;
     }
     iframe {
-        display: block;
+        display: block !important;
         width: 100vw !important;
         height: 100vh !important;
         border: none !important;
+        position: fixed !important;
+        inset: 0 !important;
     }
     </style>
     """,
@@ -48,28 +54,23 @@ game_html = """
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
       background: #090a10;
       color: #f4f1ea;
       font-family: 'Courier New', Courier, monospace;
       overflow: hidden;
     }
     .game-shell {
-      position: relative;
+      position: fixed;
+      inset: 0;
       width: 100vw;
       height: 100vh;
       display: flex;
       flex-direction: column;
       background: #121524;
       border: 3px solid #6d532b;
-    }
-    .game-shell.expanded {
-      position: fixed;
-      inset: 0;
       z-index: 9999;
-      width: 100vw;
-      height: 100vh;
     }
     .hud-top {
       height: 46px;
@@ -142,18 +143,18 @@ game_html = """
     .dnd-menu-bg {
       background-color: #141118;
       background-image:
-        radial-gradient(circle at 50% 42%, rgba(168, 112, 36, 0.22), rgba(20, 17, 24, 0.92) 62%),
+        radial-gradient(circle at 50% 42%, rgba(168, 112, 36, 0.22), rgba(20, 17, 24, 0.94) 62%),
         repeating-linear-gradient(
           0deg,
-          rgba(255, 220, 150, 0.03) 0px,
-          rgba(255, 220, 150, 0.03) 4px,
+          rgba(255, 220, 150, 0.035) 0px,
+          rgba(255, 220, 150, 0.035) 4px,
           transparent 4px,
           transparent 16px
         ),
         repeating-linear-gradient(
           90deg,
-          rgba(255, 220, 150, 0.03) 0px,
-          rgba(255, 220, 150, 0.03) 4px,
+          rgba(255, 220, 150, 0.035) 0px,
+          rgba(255, 220, 150, 0.035) 4px,
           transparent 4px,
           transparent 16px
         );
@@ -164,7 +165,7 @@ game_html = """
       height: 4px;
       background: #8c6a37;
       box-shadow: 0 4px 0 #000000;
-      margin: 10px 0 26px 0;
+      margin: 12px 0 28px 0;
     }
     .pixel-title {
       font-size: clamp(30px, 5.4vw, 66px);
@@ -384,7 +385,7 @@ game_html = """
       <div class="hud-group">
         <span class="stat-pill" id="hpPill">HP: 100/100</span>
         <span class="stat-pill" id="atkPill">БОНУС АТАКИ: +2</span>
-        <button class="mini-btn" id="btnFullscreen" type="button">⛶ Полный экран</button>
+        <button class="mini-btn" id="btnFullscreen" type="button">⛶ Экран</button>
       </div>
     </div>
 
@@ -500,6 +501,17 @@ game_html = """
       const ctx = canvas.getContext("2d");
       ctx.imageSmoothingEnabled = false;
 
+      const locLabel = document.getElementById("locLabel");
+      const heartsDisplay = document.getElementById("heartsDisplay");
+      const hpPill = document.getElementById("hpPill");
+      const atkPill = document.getElementById("atkPill");
+      const floatingHint = document.getElementById("floatingHint");
+
+      const titleOverlay = document.getElementById("titleOverlay");
+      const cutsceneOverlay = document.getElementById("cutsceneOverlay");
+      const combatOverlay = document.getElementById("combatOverlay");
+      const riddleOverlay = document.getElementById("riddleOverlay");
+
       const W = 240;
       const H = 135;
 
@@ -549,6 +561,16 @@ game_html = """
       let isRolling = false;
       let currentRiddleIdx = 0;
 
+      function updateHud() {
+        if (!state) return;
+        locLabel.textContent = activeOverlay === "title" ? "DUNGEONS AND VANYA" : LOCATIONS[state.loc].name;
+        let h = "";
+        for (let i = 0; i < 3; i++) h += i < state.lives ? "❤️" : "🖤";
+        heartsDisplay.textContent = h;
+        hpPill.textContent = "HP: " + Math.max(0, state.hp) + "/" + state.maxHp;
+        atkPill.textContent = "БОНУС АТАКИ: +" + state.atkBonus;
+      }
+
       function resetGame() {
         state = {
           loc: "forest",
@@ -574,48 +596,16 @@ game_html = """
 
       resetGame();
 
-      const locLabel = document.getElementById("locLabel");
-      const heartsDisplay = document.getElementById("heartsDisplay");
-      const hpPill = document.getElementById("hpPill");
-      const atkPill = document.getElementById("atkPill");
-      const floatingHint = document.getElementById("floatingHint");
-
-      const titleOverlay = document.getElementById("titleOverlay");
-      const cutsceneOverlay = document.getElementById("cutsceneOverlay");
-      const combatOverlay = document.getElementById("combatOverlay");
-      const riddleOverlay = document.getElementById("riddleOverlay");
-
-      function updateHud() {
-        locLabel.textContent = activeOverlay === "title" ? "DUNGEONS AND VANYA" : LOCATIONS[state.loc].name;
-        let h = "";
-        for (let i = 0; i < 3; i++) h += i < state.lives ? "❤️" : "🖤";
-        heartsDisplay.textContent = h;
-        hpPill.textContent = "HP: " + Math.max(0, state.hp) + "/" + state.maxHp;
-        atkPill.textContent = "БОНУС АТАКИ: +" + state.atkBonus;
-      }
-
       function focusCanvas() {
         try { canvas.focus({ preventScroll: true }); } catch (err) { canvas.focus(); }
       }
 
-      // Полноэкранный режим с fallback-расширением
       document.getElementById("btnFullscreen").addEventListener("click", function() {
-        const target = gameShell;
         const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-        if (!isFs && target.requestFullscreen) {
-          target.requestFullscreen().then(function() {
-            gameShell.classList.add("expanded");
-          }).catch(function() {
-            gameShell.classList.toggle("expanded");
-          });
+        if (!isFs && gameShell.requestFullscreen) {
+          gameShell.requestFullscreen().catch(function() {});
         } else if (isFs && document.exitFullscreen) {
-          document.exitFullscreen().then(function() {
-            gameShell.classList.remove("expanded");
-          }).catch(function() {
-            gameShell.classList.remove("expanded");
-          });
-        } else {
-          gameShell.classList.toggle("expanded");
+          document.exitFullscreen().catch(function() {});
         }
         focusCanvas();
       });
