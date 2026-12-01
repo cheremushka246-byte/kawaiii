@@ -517,16 +517,14 @@ game_html = """
         </div>
       </div>
 
-      <!-- ГОЛОВОЛОМКА 1: АЛТАРЬ ШИФРА (без эмодзи и без прямой подсказки) -->
+      <!-- ГОЛОВОЛОМКА 1: АЛТАРЬ ШИФРА -->
       <div class="overlay hidden" id="crystalPuzzleOverlay">
         <div class="scene-card">
           <div class="scene-header">
             <span>АЛТАРЬ ПЯТИ РУН</span>
             <span id="crystalProgress">Выбрано: 0 / 5</span>
           </div>
-          <div class="dialogue-box" id="crystalPrompt">
-            Надпись гласит: «Счёт идёт от края к центру с разницей в два шага: первый знак стоит у левого края, второй — на три правее него, третий — у самого правого края, четвёртый — между первым и вторым, пятый — между вторым и третьим». В ряду слева направо: [1: Алый, 2: Лазурный, 3: Изумрудный, 4: Янтарный, 5: Фиолетовый].
-          </div>
+          <div class="dialogue-box" id="crystalPrompt"></div>
           <div class="puzzle-row">
             <button class="dnd-btn" id="crys1" type="button">1. Алый</button>
             <button class="dnd-btn alt" id="crys2" type="button">2. Лазурный</button>
@@ -617,7 +615,7 @@ game_html = """
         r: "#c43648", R: "#8f2232", m: "#833696", M: "#c26ee0",
         b2: "#41a6f6", n: "#382820", lava: "#ff5522", lava2: "#ffaa22",
         cr: "#4fe3c1", cr2: "#a8ffea",
-        // Ваня: светло-русые волосы сверху и по бокам над ушами, коричневая оправа очков, светлые линзы
+        // Ваня: цельная макушка и бока из светло-русых волос, коричневая оправа очков, короткие усы
         hb: "#e3c598", hbd: "#b59367",
         sk: "#f2c69b", skd: "#c9966b",
         gl: "#9be7ff", glf: "#8c5828",
@@ -669,6 +667,9 @@ game_html = """
           correct: 1
         }
       ];
+
+      const CRYSTAL_CLUE_TEXT =
+        "Надпись гласит: «Первый знак стоит у левого края, второй — на три правее него, третий — у самого правого края, четвёртый — между первым и вторым, пятый — между вторым и третьим». В ряду слева направо: [1: Алый, 2: Лазурный, 3: Изумрудный, 4: Янтарный, 5: Фиолетовый].";
 
       let state = null;
       const keys = new Set();
@@ -739,7 +740,7 @@ game_html = """
         focusCanvas();
       });
 
-      // Ваня (64x64): светло-русые волосы сверху и по бокам над ушами, коричневая оправа очков, светлые линзы
+      // Ваня (64x64): волосы по всей макушке и по бокам над ушами, коричневая оправа очков, короткие усы
       function drawDetailedVanyaPortrait(targetCtx, ox, oy, t, withSword) {
         const bob = Math.floor(t * 3) % 2;
         function p(x, y, w, h, col) {
@@ -762,16 +763,14 @@ game_html = """
         p(28, 34, 8, 6, "skd");
         p(29, 34, 6, 5, "sk");
 
-        // Светло-русые волосы на макушке и по бокам над ушами
-        p(21, 9, 22, 4, "hb");
-        p(22, 11, 20, 2, "hbd");
+        // Цельная шапка светло-русых волос по всей макушке и бокам над ушами
+        p(21, 9, 22, 6, "hb");
+        p(22, 9, 20, 2, "hbd");
         p(20, 13, 3, 6, "hb");
-        p(21, 16, 2, 3, "hbd");
         p(41, 13, 3, 6, "hb");
-        p(41, 16, 2, 3, "hbd");
 
-        // Лицо и лоб
-        p(22, 13, 20, 21, "sk");
+        // Лицо ниже макушки волос
+        p(22, 15, 20, 19, "sk");
         p(22, 26, 2, 7, "skd");
         p(40, 26, 2, 7, "skd");
         // Уши ниже волос
@@ -791,12 +790,12 @@ game_html = """
         p(31, 22, 2, 4, "skd");
         p(32, 25, 2, 1, "sk");
 
-        // Усы и бородка
-        p(26, 27, 12, 2, "hbd");
-        p(27, 27, 10, 1, "hb");
-        p(28, 29, 8, 1, "sk");
-        p(27, 30, 10, 4, "hb");
-        p(28, 30, 8, 2, "hbd");
+        // Короткие усы под носом и аккуратная бородка
+        p(29, 27, 6, 2, "hbd");
+        p(30, 27, 4, 1, "hb");
+        p(29, 29, 6, 1, "sk");
+        p(28, 30, 8, 4, "hb");
+        p(29, 30, 6, 2, "hbd");
         p(29, 34, 6, 1, "hbd");
 
         if (withSword) {
@@ -1239,18 +1238,18 @@ game_html = """
         });
       }
 
-      // Головоломка 1: логическая последовательность рун [1, 4, 5, 2, 3]
+      // Головоломка 1: при ошибке показывает уведомление, при нажатии "Сброс" возвращает подсказку задания и сбрасывает счётчик
       function openCrystalPuzzle() {
         activeOverlay = "crystal";
-        crystalSeq = [];
-        document.getElementById("crystalProgress").textContent = "Выбрано: 0 / 5";
-        document.getElementById("crystalPrompt").textContent =
-          "Надпись гласит: «Первый знак стоит у левого края, второй — на три правее него, третий — у самого правого края, четвёртый — между первым и вторым, пятый — между вторым и третьим». В ряду слева направо: [1: Алый, 2: Лазурный, 3: Изумрудный, 4: Янтарный, 5: Фиолетовый].";
+        resetCrystalSeq();
         crystalPuzzleOverlay.classList.remove("hidden");
       }
 
       function addCrystal(num) {
         if (crystalSeq.length >= 5) return;
+        if (crystalSeq.length === 0) {
+          document.getElementById("crystalPrompt").textContent = CRYSTAL_CLUE_TEXT;
+        }
         crystalSeq.push(num);
         document.getElementById("crystalProgress").textContent = "Выбрано: " + crystalSeq.length + " / 5";
       }
@@ -1258,6 +1257,7 @@ game_html = """
       function resetCrystalSeq() {
         crystalSeq = [];
         document.getElementById("crystalProgress").textContent = "Выбрано: 0 / 5";
+        document.getElementById("crystalPrompt").textContent = CRYSTAL_CLUE_TEXT;
       }
 
       function checkCrystalPuzzle() {
@@ -1272,9 +1272,10 @@ game_html = """
           setLog("Руны выстроены верно. Проход открыт (+15 HP).");
           focusCanvas();
         } else {
-          resetCrystalSeq();
+          crystalSeq = [];
+          document.getElementById("crystalProgress").textContent = "Выбрано: 0 / 5";
           document.getElementById("crystalPrompt").textContent =
-            "Цепь не совпала. Перечитай условие и собери последовательность заново.";
+            "Цепь не совпала. Нажми «Сброс», чтобы вернуться к условию задания.";
         }
       }
 
@@ -1590,11 +1591,11 @@ game_html = """
         const lLeg = step === 0 ? "sjd" : "k";
         const rLeg = step === 1 ? "sjd" : "k";
         const rows = [
-          [".", "hb", "hb", "hb", "hb", "hb", "hb", "hbd", "."],
+          [".", "hb", "hb", "hb", "hb", "hb", "hb", "hb", "."],
           [".", "hb", "sk", "sk", "sk", "sk", "sk", "hb", "."],
           [".", "hbd", "glf", "gl", "glf", "sk", "glf", "gl", "glf"],
           [".", "sk", "skd", "sk", "sk", "sk", "sk", "sk", "."],
-          [".", "sk", "hb", "hb", "hb", "hb", "sk", "skd", "."],
+          [".", "sk", "sk", "hb", "hb", "sk", "sk", "skd", "."],
           [".", ".", "hbd", "hb", "hb", "hbd", ".", ".", "."],
           [".", "c", "c", "tie", "tie", "c", "c", ".", "."],
           ["sj", "sj", "sjl", "tie", "tie", "sjl", "sj", "sj", "."],
