@@ -13,11 +13,12 @@ st.markdown(
     <style>
     #MainMenu, header, footer {visibility: hidden;}
     .stApp {
-        background-color: #090b12;
+        background-color: #090a10;
         overflow: hidden;
     }
     .main .block-container {
         padding: 0 !important;
+        margin: 0 !important;
         max-width: 100vw !important;
         width: 100vw !important;
         height: 100vh !important;
@@ -49,26 +50,31 @@ game_html = """
       padding: 0;
       width: 100%;
       height: 100%;
-      background: #090b12;
-      color: #f4f4f4;
+      background: #090a10;
+      color: #f4f1ea;
       font-family: 'Courier New', Courier, monospace;
       overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: center;
     }
     .game-shell {
+      position: relative;
       width: 100vw;
       height: 100vh;
       display: flex;
       flex-direction: column;
-      background: #121629;
-      border: 4px solid #3c4b75;
+      background: #121524;
+      border: 3px solid #6d532b;
+    }
+    .game-shell.expanded {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      width: 100vw;
+      height: 100vh;
     }
     .hud-top {
       height: 46px;
-      background: #19203b;
-      border-bottom: 3px solid #ffffff;
+      background: #191c2e;
+      border-bottom: 2px solid #8c6a37;
       padding: 0 16px;
       display: flex;
       justify-content: space-between;
@@ -81,28 +87,28 @@ game_html = """
     .hud-group {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
     .hearts {
-      font-size: 18px;
-      letter-spacing: 3px;
+      font-size: 17px;
+      letter-spacing: 2px;
     }
     .loc-label {
-      color: #ffcd75;
+      color: #e6b85c;
       text-transform: uppercase;
     }
     .stat-pill {
-      background: #0f1426;
-      border: 2px solid #6b80b8;
+      background: #0f121f;
+      border: 2px solid #5a4628;
       padding: 3px 10px;
-      color: #a7f070;
+      color: #b8e986;
       font-size: 13px;
     }
     .viewport {
       position: relative;
       flex: 1;
       width: 100%;
-      background: #0d101c;
+      background: #0b0d17;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -117,11 +123,10 @@ game_html = """
       outline: none;
     }
 
-    /* Оверлеи: Главный экран, Кат-сцены, Бой d20, Загадки */
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(9, 11, 20, 0.92);
+      background: rgba(9, 11, 18, 0.94);
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -133,73 +138,78 @@ game_html = """
       display: none !important;
     }
 
-    /* Пиксельный заголовок на стартовом экране */
-    .title-bg {
-      background:
-        radial-gradient(circle at 20% 25%, rgba(196, 54, 72, 0.25), transparent 40%),
-        radial-gradient(circle at 80% 75%, rgba(65, 166, 246, 0.25), transparent 45%),
-        repeating-linear-gradient(0deg, #101426 0px, #101426 4px, #141930 4px, #141930 8px);
+    /* Фон главного меню в стиле D&D */
+    .dnd-menu-bg {
+      background-color: #141118;
+      background-image:
+        radial-gradient(circle at 50% 42%, rgba(168, 112, 36, 0.22), rgba(20, 17, 24, 0.92) 62%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 220, 150, 0.03) 0px,
+          rgba(255, 220, 150, 0.03) 4px,
+          transparent 4px,
+          transparent 16px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 220, 150, 0.03) 0px,
+          rgba(255, 220, 150, 0.03) 4px,
+          transparent 4px,
+          transparent 16px
+        );
+      box-shadow: inset 0 0 90px #000000;
     }
-    .pixel-logo {
-      font-size: clamp(32px, 5.5vw, 68px);
+    .dnd-crest-line {
+      width: min(560px, 80vw);
+      height: 4px;
+      background: #8c6a37;
+      box-shadow: 0 4px 0 #000000;
+      margin: 10px 0 26px 0;
+    }
+    .pixel-title {
+      font-size: clamp(30px, 5.4vw, 66px);
       font-weight: 900;
       text-align: center;
-      line-height: 1.1;
+      line-height: 1.12;
       letter-spacing: 4px;
-      color: #ffcd75;
+      color: #f0be59;
       text-shadow:
-        4px 4px 0px #8f2232,
-        8px 8px 0px #000000;
-      margin-bottom: 14px;
+        3px 3px 0px #5e1924,
+        6px 6px 0px #000000;
       text-transform: uppercase;
-    }
-    .pixel-subtitle {
-      font-size: clamp(14px, 1.8vw, 20px);
-      color: #9be7ff;
-      margin-bottom: 28px;
-      text-shadow: 2px 2px 0 #000;
-      text-align: center;
+      margin: 0;
     }
 
-    /* Кнопки в стиле D&D */
     .dnd-btn {
       font-family: 'Courier New', Courier, monospace;
       font-weight: bold;
-      font-size: 16px;
-      padding: 12px 26px;
-      background: #2b4494;
-      color: #ffffff;
-      border: 3px solid #ffffff;
+      font-size: 17px;
+      letter-spacing: 1px;
+      padding: 13px 30px;
+      background: #6b1d28;
+      color: #f7e3b0;
+      border: 3px solid #e6b85c;
       box-shadow: 4px 4px 0px #000000;
       cursor: pointer;
-      transition: transform 0.08s;
     }
     .dnd-btn:hover {
-      background: #41a6f6;
-      color: #090b12;
+      background: #8c2735;
+      color: #ffffff;
     }
     .dnd-btn:active {
       transform: translate(2px, 2px);
       box-shadow: 1px 1px 0px #000000;
-    }
-    .dnd-btn.gold {
-      background: #d99b38;
-      color: #121629;
-    }
-    .dnd-btn.gold:hover {
-      background: #ffcd75;
     }
     .dnd-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
 
-    /* Карточка кат-сцены / боя / загадки */
     .scene-card {
       width: min(860px, 94vw);
-      background: #181f38;
-      border: 4px solid #ffffff;
-      box-shadow: 8px 8px 0px #000000;
+      background: #171b2e;
+      border: 3px solid #e6b85c;
+      box-shadow: 7px 7px 0px #000000;
       padding: 20px;
       display: flex;
       flex-direction: column;
@@ -209,10 +219,10 @@ game_html = """
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 2px solid #596da3;
+      border-bottom: 2px solid #5a4628;
       padding-bottom: 8px;
-      color: #ffcd75;
-      font-size: 18px;
+      color: #e6b85c;
+      font-size: 17px;
       font-weight: bold;
     }
     .portrait-stage {
@@ -220,10 +230,10 @@ game_html = """
       justify-content: center;
       align-items: center;
       gap: 28px;
-      background: #101426;
-      border: 2px solid #596da3;
+      background: #0e111f;
+      border: 2px solid #493b26;
       padding: 14px;
-      min-height: 190px;
+      min-height: 185px;
     }
     .portrait-canvas {
       width: 170px;
@@ -232,24 +242,23 @@ game_html = """
       image-rendering: crisp-edges;
     }
     .dialogue-box {
-      background: #0d1120;
-      border: 2px solid #ffcd75;
+      background: #0c0f1c;
+      border: 2px solid #8c6a37;
       padding: 14px 16px;
       font-size: 16px;
       line-height: 1.5;
-      color: #ffffff;
-      min-height: 76px;
+      color: #f4f1ea;
+      min-height: 74px;
     }
 
-    /* Кубик D20 */
     .dice-arena {
       display: flex;
       justify-content: space-around;
       align-items: center;
       flex-wrap: wrap;
       gap: 16px;
-      background: #11162b;
-      border: 2px solid #6b80b8;
+      background: #101424;
+      border: 2px solid #493b26;
       padding: 12px;
     }
     .dice-box {
@@ -259,21 +268,20 @@ game_html = """
       gap: 6px;
     }
     .d20 {
-      width: 68px;
-      height: 68px;
-      background: #c43648;
-      border: 3px solid #ffffff;
-      box-shadow: 3px 3px 0 #000;
+      width: 66px;
+      height: 66px;
+      background: #9e2736;
+      border: 3px solid #e6b85c;
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 900;
       color: #ffffff;
       clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
     }
     .d20.enemy {
-      background: #5c3375;
+      background: #4b2863;
     }
     .d20.rolling {
       animation: diceShake 0.14s infinite;
@@ -284,7 +292,6 @@ game_html = """
       100% { transform: rotate(-6deg) scale(1.04); }
     }
 
-    /* Варианты ответов на загадки */
     .answers-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -296,10 +303,9 @@ game_html = """
       font-size: 15px;
     }
 
-    /* Купон в финале */
     .coupon-box {
-      background: linear-gradient(135deg, #2b1528, #1a2342);
-      border: 3px dashed #ffcd75;
+      background: #241322;
+      border: 3px dashed #e6b85c;
       padding: 16px;
       text-align: center;
       color: #fff3c4;
@@ -312,14 +318,13 @@ game_html = """
       margin-bottom: 6px;
     }
 
-    /* Плавающая подсказка и нижняя панель */
     .floating-hint {
       position: absolute;
       left: 50%;
       bottom: 16px;
       transform: translateX(-50%);
-      background: rgba(15, 19, 36, 0.95);
-      border: 2px solid #ffcd75;
+      background: rgba(14, 17, 29, 0.95);
+      border: 2px solid #e6b85c;
       box-shadow: 3px 3px 0 #000;
       color: #fff3c4;
       padding: 8px 16px;
@@ -329,9 +334,9 @@ game_html = """
       z-index: 10;
     }
     .hud-bottom {
-      height: 58px;
-      background: #19203b;
-      border-top: 3px solid #ffffff;
+      height: 56px;
+      background: #191c2e;
+      border-top: 2px solid #8c6a37;
       padding: 0 16px;
       display: flex;
       justify-content: space-between;
@@ -356,26 +361,25 @@ game_html = """
       font-family: monospace;
       font-weight: bold;
       font-size: 13px;
-      padding: 7px 12px;
-      background: #2b4494;
-      color: #fff;
-      border: 2px solid #fff;
+      padding: 6px 12px;
+      background: #242d4d;
+      color: #f7e3b0;
+      border: 2px solid #8c6a37;
       box-shadow: 2px 2px 0 #000;
       cursor: pointer;
     }
     .mini-btn:hover {
-      background: #41a6f6;
-      color: #090b12;
+      background: #364473;
+      color: #ffffff;
     }
   </style>
 </head>
 <body>
   <div class="game-shell" id="gameShell">
-    <!-- Верхний HUD -->
     <div class="hud-top">
       <div class="hud-group">
         <span class="loc-label" id="locLabel">DUNGEONS AND VANYA</span>
-        <span class="hearts" id="heartsDisplay" title="Жизни героя">❤️❤️❤️</span>
+        <span class="hearts" id="heartsDisplay">❤️❤️❤️</span>
       </div>
       <div class="hud-group">
         <span class="stat-pill" id="hpPill">HP: 100/100</span>
@@ -384,86 +388,80 @@ game_html = """
       </div>
     </div>
 
-    <!-- Игровой экран -->
     <div class="viewport" id="viewport">
       <canvas id="gameCanvas" width="240" height="135" tabindex="0"></canvas>
       <div class="floating-hint hidden" id="floatingHint"></div>
 
-      <!-- 1. ГЛАВНЫЙ ЭКРАН -->
-      <div class="overlay title-bg" id="titleOverlay">
-        <div class="pixel-logo">DUNGEONS AND VANYA</div>
-        <div class="pixel-subtitle">🎲 D&D Приключение по спасению Артёма ⚔️</div>
-        <div class="portrait-stage" style="margin-bottom: 24px; background: rgba(16,20,38,0.85);">
-          <canvas class="portrait-canvas" id="titleVanyaCanvas" width="48" height="48"></canvas>
-          <div style="font-size: 32px;">⚔️ 🎲 ❤️</div>
-          <canvas class="portrait-canvas" id="titleArtemCanvas" width="48" height="48"></canvas>
-        </div>
-        <button class="dnd-btn gold" id="btnStartGame" type="button">▶ НАЧАТЬ ПРИКЛЮЧЕНИЕ</button>
+      <!-- ГЛАВНОЕ МЕНЮ -->
+      <div class="overlay dnd-menu-bg" id="titleOverlay">
+        <h1 class="pixel-title">DUNGEONS AND VANYA</h1>
+        <div class="dnd-crest-line"></div>
+        <button class="dnd-btn" id="btnStartGame" type="button">▶ Начать игру</button>
       </div>
 
-      <!-- 2. КАТ-СЦЕНА (ВСТУПЛЕНИЕ И ФИНАЛ) -->
+      <!-- КАТ-СЦЕНЫ -->
       <div class="overlay hidden" id="cutsceneOverlay">
         <div class="scene-card">
           <div class="scene-header">
             <span id="cutsceneTitle">ПРОЛОГ</span>
             <span id="cutsceneStep">1 / 2</span>
           </div>
-          <div class="portrait-stage" id="cutsceneStage">
+          <div class="portrait-stage">
             <canvas class="portrait-canvas" id="cutsceneCanvas" width="96" height="48" style="width: 340px; height: 170px;"></canvas>
           </div>
           <div class="dialogue-box" id="cutsceneText"></div>
           <div id="couponContainer" class="hidden">
             <div class="coupon-box">
               <div class="coupon-title">🎟️ КУПОН НА БЕСКОНЕЧНОЕ КОЛИЧЕСТВО ПОЦЕЛУЕВ 💋</div>
-              <div>Предъявитель сего артефакта — отважный Ваня, спасший Артёма из лап Злого Колдуна. Действует бессрочно и без ограничений!</div>
+              <div>Выдан отважному Ване за спасение Артёма из лап Злого Колдуна. Действует вечно!</div>
             </div>
           </div>
-          <div style="display: flex; justify-content: flex-end; gap: 12px;">
-            <button class="dnd-btn gold" id="btnCutsceneNext" type="button">Далее ➔</button>
+          <div style="display: flex; justify-content: flex-end;">
+            <button class="dnd-btn" id="btnCutsceneNext" type="button">Далее ➔</button>
           </div>
         </div>
       </div>
 
-      <!-- 3. БОЕВАЯ КАТ-СЦЕНА С КУБИКОМ D20 -->
+      <!-- БОЙ D20 -->
       <div class="overlay hidden" id="combatOverlay">
         <div class="scene-card">
           <div class="scene-header">
-            <span id="combatEnemyName">СХВАТКА: ЛЕСНОЙ ГОБЛИН</span>
-            <span id="combatStatusHp">Враг HP: 35/35 | Твои жизни: ❤️❤️❤️</span>
+            <span id="combatEnemyName">СХВАТКА</span>
+            <span id="combatStatusHp">Враг HP: 34/34 | Жизни: ❤️❤️❤️</span>
           </div>
           <div class="portrait-stage">
             <div style="text-align: center;">
               <canvas class="portrait-canvas" id="combatHeroCanvas" width="48" height="48"></canvas>
               <div style="color: #9be7ff; font-weight: bold; margin-top: 4px;" id="combatHeroHpLabel">Ваня: 100 HP</div>
             </div>
-            <div style="font-size: 28px; font-weight: bold; color: #ffcd75;">VS</div>
+            <div style="font-size: 28px; font-weight: bold; color: #e6b85c;">VS</div>
             <div style="text-align: center;">
               <canvas class="portrait-canvas" id="combatEnemyCanvas" width="48" height="48"></canvas>
-              <div style="color: #ff7597; font-weight: bold; margin-top: 4px;" id="combatEnemyHpLabel">Враг: 35 HP</div>
+              <div style="color: #ff7597; font-weight: bold; margin-top: 4px;" id="combatEnemyHpLabel">Враг: 34 HP</div>
             </div>
           </div>
           <div class="dice-arena">
             <div class="dice-box">
-              <div class="d20" id="playerDie">20</div>
-              <span style="font-size: 13px; color: #9be7ff;">Кубик Вани (d20)</span>
+              <div class="d20" id="playerDie">d20</div>
+              <span style="font-size: 13px; color: #9be7ff;">Кубик Вани</span>
             </div>
-            <button class="dnd-btn gold" id="btnRollDice" type="button">🎲 БРОСИТЬ КУБИК (d20)</button>
+            <button class="dnd-btn" id="btnRollDice" type="button">🎲 Бросить кубик (d20)</button>
             <div class="dice-box">
               <div class="d20 enemy" id="enemyDie">?</div>
-              <span style="font-size: 13px; color: #ff7597;">Кубик Врага (d20)</span>
+              <span style="font-size: 13px; color: #ff7597;">Кубик Врага</span>
             </div>
           </div>
           <div class="dialogue-box" id="combatLog">
-            Ваня обнажает клинок! Брось кубик d20, чтобы нанести удар!
+            Ваня обнажает меч! Брось кубик d20 для атаки.
           </div>
         </div>
       </div>
 
-      <!-- 4. ОКНО ЗАГАДОК ГОЛЕМА -->
+      <!-- ЗАГАДКИ -->
       <div class="overlay hidden" id="riddleOverlay">
         <div class="scene-card">
           <div class="scene-header">
-            <span>🗿 ИСПЫТАНИЕ РУНИЧЕСКОГО ГОЛЕМА</span>
+            <span>🗿 ЗАГАДКИ РУНИЧЕСКОГО ГОЛЕМА</span>
             <span id="riddleCounter">Загадка 1 из 2</span>
           </div>
           <div class="dialogue-box" id="riddleQuestion"></div>
@@ -472,23 +470,32 @@ game_html = """
       </div>
     </div>
 
-    <!-- Нижняя панель -->
     <div class="hud-bottom">
       <div class="log-line" id="bottomLog">
-        Используй стрелки (↑ ↓ ← →) для движения и [E / Space] для взаимодействия.
+        Стрелки (↑ ↓ ← →) — движение, [E / Space] — действие.
       </div>
       <div class="controls-bar">
         <button class="mini-btn" id="mUp" type="button">↑</button>
         <button class="mini-btn" id="mLeft" type="button">←</button>
         <button class="mini-btn" id="mDown" type="button">↓</button>
         <button class="mini-btn" id="mRight" type="button">→</button>
-        <button class="mini-btn" id="mAct" type="button" style="background: #d99b38; color: #121629;">✨ Действие (E)</button>
+        <button class="mini-btn" id="mAct" type="button">✨ E</button>
       </div>
     </div>
   </div>
 
   <script>
     (function() {
+      const bottomLog = document.getElementById("bottomLog");
+      function setLog(txt) {
+        if (bottomLog) bottomLog.textContent = txt;
+      }
+
+      window.addEventListener("error", function(e) {
+        setLog("Ошибка: " + (e.message || "сбой скрипта"));
+      });
+
+      const gameShell = document.getElementById("gameShell");
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
       ctx.imageSmoothingEnabled = false;
@@ -496,7 +503,6 @@ game_html = """
       const W = 240;
       const H = 135;
 
-      // Палитра цветов
       const PAL = {
         g: "#2b8a49", G: "#4eb867", d: "#1b5735", sh: "#133622",
         t: "#874f33", T: "#5c3326", p: "#d6b37e", P: "#a88356",
@@ -505,71 +511,30 @@ game_html = """
         o: "#eb7852", O: "#ffb55e", y: "#ffcd75", Y: "#d99b38",
         r: "#c43648", R: "#8f2232", m: "#833696", M: "#c26ee0",
         b2: "#41a6f6", n: "#382820", lava: "#ff5522", lava2: "#ffaa22",
-        // Ваня (главный герой)
         hb: "#e3c598", hbd: "#b59367", sk: "#f2c69b", skd: "#c9966b",
         gl: "#9be7ff", glf: "#241916", ear: "#11131a",
         sj: "#565c6e", sjd: "#383d4b", sjl: "#767e94", tie: "#171a24",
-        sw: "#e6f2ff", swd: "#8ca8cc",
-        // Артём (парень/друг)
-        fb: "#5e432c", fbd: "#3a2718", fc: "#181b26", fcd: "#2c3145",
-        eye: "#4a6b5d", lip: "#d98282", heart: "#ff4d6d"
+        sw: "#e6f2ff", fb: "#5e432c", fbd: "#3a2718", fc: "#181b26",
+        fcd: "#2c3145", eye: "#4a6b5d", lip: "#d98282", heart: "#ff4d6d"
       };
 
       const LOCATIONS = {
-        forest: {
-          name: "1/5: ШЕПЧУЩИЙ ЛЕС",
-          next: "ruins",
-          portalX: 218,
-          yMin: 52,
-          yMax: 78
-        },
-        ruins: {
-          name: "2/5: РУИНЫ ДРЕВНИХ",
-          next: "bridge",
-          portalX: 218,
-          yMin: 52,
-          yMax: 78
-        },
-        bridge: {
-          name: "3/5: МОСТ ЗАБВЕНИЯ",
-          next: "cavern",
-          portalX: 218,
-          yMin: 52,
-          yMax: 78
-        },
-        cavern: {
-          name: "4/5: ЛАВОВЫЕ ПЕЩЕРЫ",
-          next: "citadel",
-          portalX: 218,
-          yMin: 52,
-          yMax: 78
-        },
-        citadel: {
-          name: "5/5: ТРОННЫЙ ЗАЛ ЦИТАДЕЛИ",
-          next: null,
-          portalX: null,
-          yMin: 0,
-          yMax: 0
-        }
+        forest:  { name: "1/5: ШЕПЧУЩИЙ ЛЕС",       next: "ruins",   portalX: 218, yMin: 52, yMax: 78 },
+        ruins:   { name: "2/5: РУИНЫ ДРЕВНИХ",      next: "bridge",  portalX: 218, yMin: 52, yMax: 78 },
+        bridge:  { name: "3/5: МОСТ ЗАБВЕНИЯ",      next: "cavern",  portalX: 218, yMin: 52, yMax: 78 },
+        cavern:  { name: "4/5: ЛАВОВЫЕ ПЕЩЕРЫ",    next: "citadel", portalX: 218, yMin: 52, yMax: 78 },
+        citadel: { name: "5/5: ТРОННЫЙ ЗАЛ ЦИТАДЕЛИ", next: null,      portalX: null, yMin: 0, yMax: 0 }
       };
 
       const RIDDLES = [
         {
-          q: "Загадка I: «Что Артём сказал тебе в первые минуты вашей встречи?»",
-          options: [
-            "Видишь я не скуф",
-            "Как дела",
-            "Ты че подстригся?"
-          ],
+          q: "Загадка 1: Что Артём сказал тебе в первые минуты вашей встречи?",
+          options: ["Видишь я не скуф", "Как дела", "Ты че подстригся?"],
           correct: 2
         },
         {
-          q: "Загадка II: «Что Артёму нравится в тебе больше всего?»",
-          options: [
-            "Глаза",
-            "Живот",
-            "Руки"
-          ],
+          q: "Загадка 2: Что Артёму нравится в тебе больше всего?",
+          options: ["Глаза", "Живот", "Руки"],
           correct: 1
         }
       ];
@@ -609,12 +574,10 @@ game_html = """
 
       resetGame();
 
-      // Элементы DOM
       const locLabel = document.getElementById("locLabel");
       const heartsDisplay = document.getElementById("heartsDisplay");
       const hpPill = document.getElementById("hpPill");
       const atkPill = document.getElementById("atkPill");
-      const bottomLog = document.getElementById("bottomLog");
       const floatingHint = document.getElementById("floatingHint");
 
       const titleOverlay = document.getElementById("titleOverlay");
@@ -624,38 +587,45 @@ game_html = """
 
       function updateHud() {
         locLabel.textContent = activeOverlay === "title" ? "DUNGEONS AND VANYA" : LOCATIONS[state.loc].name;
-        let hearts = "";
-        for (let i = 0; i < 3; i++) {
-          hearts += i < state.lives ? "❤️" : "🖤";
-        }
-        heartsDisplay.textContent = hearts;
+        let h = "";
+        for (let i = 0; i < 3; i++) h += i < state.lives ? "❤️" : "🖤";
+        heartsDisplay.textContent = h;
         hpPill.textContent = "HP: " + Math.max(0, state.hp) + "/" + state.maxHp;
         atkPill.textContent = "БОНУС АТАКИ: +" + state.atkBonus;
       }
 
-      function setLog(txt) {
-        bottomLog.textContent = txt;
+      function focusCanvas() {
+        try { canvas.focus({ preventScroll: true }); } catch (err) { canvas.focus(); }
       }
 
-      // Полноэкранный режим
+      // Полноэкранный режим с fallback-расширением
       document.getElementById("btnFullscreen").addEventListener("click", function() {
-        const el = document.documentElement;
-        if (!document.fullscreenElement) {
-          if (el.requestFullscreen) el.requestFullscreen().catch(function() {});
+        const target = gameShell;
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        if (!isFs && target.requestFullscreen) {
+          target.requestFullscreen().then(function() {
+            gameShell.classList.add("expanded");
+          }).catch(function() {
+            gameShell.classList.toggle("expanded");
+          });
+        } else if (isFs && document.exitFullscreen) {
+          document.exitFullscreen().then(function() {
+            gameShell.classList.remove("expanded");
+          }).catch(function() {
+            gameShell.classList.remove("expanded");
+          });
         } else {
-          if (document.exitFullscreen) document.exitFullscreen().catch(function() {});
+          gameShell.classList.toggle("expanded");
         }
-        canvas.focus();
+        focusCanvas();
       });
 
-      // Рисование детальных портретов (48x48) для кат-сцен и боя
       function drawDetailedVanyaPortrait(targetCtx, ox, oy, t, withSword) {
         const bob = Math.floor(t * 3) % 2;
         function p(x, y, w, h, col) {
           targetCtx.fillStyle = PAL[col] || col;
           targetCtx.fillRect(ox + x, oy + y + bob, w, h);
         }
-        // Костюм в тонкую полоску и рубашка
         p(10, 29, 28, 18, "sj");
         p(14, 29, 1, 18, "sjl");
         p(19, 29, 1, 18, "sjl");
@@ -663,25 +633,19 @@ game_html = """
         p(33, 29, 1, 18, "sjl");
         p(10, 29, 2, 18, "sjd");
         p(36, 29, 2, 18, "sjd");
-        // Белый воротник и тёмный галстук
         p(19, 28, 10, 7, "c");
         p(22, 29, 4, 15, "tie");
         p(23, 31, 2, 2, "sjl");
-        // Шея
         p(20, 24, 8, 5, "skd");
-        // Голова и светло-русые волосы
         p(15, 6, 18, 5, "hb");
         p(14, 8, 20, 4, "hb");
         p(14, 8, 2, 6, "hbd");
         p(32, 8, 2, 6, "hbd");
-        // Лицо
         p(15, 11, 18, 14, "sk");
         p(15, 19, 2, 5, "skd");
         p(31, 19, 2, 5, "skd");
-        // Чёрный наушник в ухе
         p(13, 15, 3, 4, "ear");
         p(14, 16, 1, 2, "sjl");
-        // Круглые очки в тёмной оправе
         p(16, 13, 7, 5, "glf");
         p(17, 14, 5, 3, "gl");
         p(18, 14, 2, 1, "c");
@@ -689,12 +653,10 @@ game_html = """
         p(25, 13, 7, 5, "glf");
         p(26, 14, 5, 3, "gl");
         p(27, 14, 2, 1, "c");
-        // Светлая бородка / эспаньолка
         p(19, 20, 10, 2, "hbd");
         p(20, 22, 8, 3, "hb");
         p(21, 24, 6, 2, "hbd");
 
-        // Меч в руке (в бою и на титульном экране)
         if (withSword) {
           const swBob = (Math.floor(t * 6) % 2) * -1;
           targetCtx.fillStyle = PAL.Y;
@@ -714,28 +676,22 @@ game_html = """
           targetCtx.fillStyle = PAL[col] || col;
           targetCtx.fillRect(ox + x, oy + y + bob, w, h);
         }
-        // Высокий тёмный воротник и куртка (как на втором фото)
         p(9, 24, 30, 23, "fc");
         p(12, 22, 24, 7, "fcd");
         p(14, 23, 20, 5, "fc");
         p(11, 25, 3, 18, "fcd");
         p(34, 25, 3, 18, "fcd");
-        // Лицо
         p(15, 10, 18, 14, "sk");
         p(15, 18, 2, 5, "skd");
         p(31, 18, 2, 5, "skd");
-        // Тёмно-русые волосы с чёлкой набок
         p(14, 5, 20, 6, "fb");
         p(13, 8, 22, 4, "fb");
         p(15, 10, 6, 3, "fbd");
         p(21, 10, 5, 2, "fb");
         p(27, 10, 5, 2, "fbd");
-        // Брови с характерным надрезом на правой брови
         p(16, 13, 3, 1, "fbd");
-        // 19-й пиксель — аккуратный разрыв/надрез на брови
         p(20, 13, 2, 1, "fbd");
         p(26, 13, 6, 1, "fbd");
-        // Глаза и губы
         p(17, 15, 3, 2, "eye");
         p(18, 15, 1, 1, "c");
         p(28, 15, 3, 2, "eye");
@@ -774,7 +730,6 @@ game_html = """
           p(27, 15, 4, 3, "O");
           p(11, 27, 26, 18, "R");
         } else {
-          // Злой колдун
           p(16, 4, 16, 8, "m");
           p(12, 10, 24, 3, "M");
           p(15, 13, 18, 13, "skd");
@@ -785,7 +740,6 @@ game_html = """
         }
       }
 
-      // Кат-сцены
       function startCutscene(mode, slides) {
         cutsceneMode = mode;
         cutsceneQueue = slides;
@@ -796,6 +750,7 @@ game_html = """
         riddleOverlay.classList.add("hidden");
         cutsceneOverlay.classList.remove("hidden");
         renderCutsceneSlide();
+        updateHud();
       }
 
       function renderCutsceneSlide() {
@@ -816,12 +771,14 @@ game_html = """
           cutsceneOverlay.classList.add("hidden");
           if (cutsceneMode === "intro") {
             activeOverlay = "play";
-            setLog("Путь начался! Исследуй Шепчущий Лес, собирай сундуки и побеждай врагов.");
-            canvas.focus();
+            updateHud();
+            setLog("Путь начался! Двигайся стрелками (↑ ↓ ← →) и нажимай E / Space у объектов.");
+            focusCanvas();
           } else if (cutsceneMode === "finale") {
-            activeOverlay = "title";
-            titleOverlay.classList.remove("hidden");
             resetGame();
+            activeOverlay = "title";
+            updateHud();
+            titleOverlay.classList.remove("hidden");
           }
         }
       });
@@ -830,19 +787,18 @@ game_html = """
         resetGame();
         startCutscene("intro", [
           {
-            title: "ПРОЛОГ: ТРЕВОЖНАЯ ВЕСТЬ",
+            title: "ПРОЛОГ",
             scene: "vanya_alone",
-            text: "Ваня поправляет очки и сжимает рукоять верного клинка: «О нет! Артёма похитил Злой Колдун и заточил в высокой Цитадели...»"
+            text: "О нет, Артёма похитил злой колдун, я должен спасти его... Ваня поправляет очки и готовится к пути."
           },
           {
-            title: "ПРОЛОГ: КЛЯТВА СПАСЕНИЯ",
+            title: "КЛИНОК В РУКЕ",
             scene: "vanya_sword",
-            text: "«Я пройду через леса, руины, мост загадок и лавовые пещеры. Бросок кубика решит исход битв — я обязательно спасу Артёма!»"
+            text: "Ваня сжимает меч: «Впереди пять локаций, загадки Голема и броски кубика d20. Я вызволю Артёма!»"
           }
         ]);
       });
 
-      // Боевая система D20
       function openCombat(enemyConfig) {
         currentEnemy = Object.assign({}, enemyConfig);
         activeOverlay = "combat";
@@ -850,18 +806,17 @@ game_html = """
         document.getElementById("combatEnemyName").textContent = "СХВАТКА: " + currentEnemy.name.toUpperCase();
         document.getElementById("playerDie").textContent = "d20";
         document.getElementById("enemyDie").textContent = "?";
-        document.getElementById("combatLog").textContent =
-          "Ваня достаёт меч! Брось кубик d20, чтобы атаковать противника (" + currentEnemy.name + ").";
+        document.getElementById("combatLog").textContent = "У Вани в руке меч! Брось кубик d20 для атаки.";
         document.getElementById("btnRollDice").disabled = false;
         updateCombatLabels();
       }
 
       function updateCombatLabels() {
         if (!currentEnemy) return;
-        let hearts = "";
-        for (let i = 0; i < 3; i++) hearts += i < state.lives ? "❤️" : "🖤";
+        let h = "";
+        for (let i = 0; i < 3; i++) h += i < state.lives ? "❤️" : "🖤";
         document.getElementById("combatStatusHp").textContent =
-          "Враг HP: " + Math.max(0, currentEnemy.hp) + "/" + currentEnemy.maxHp + " | Жизни: " + hearts;
+          "Враг HP: " + Math.max(0, currentEnemy.hp) + "/" + currentEnemy.maxHp + " | Жизни: " + h;
         document.getElementById("combatHeroHpLabel").textContent = "Ваня: " + Math.max(0, state.hp) + " HP";
         document.getElementById("combatEnemyHpLabel").textContent =
           currentEnemy.name + ": " + Math.max(0, currentEnemy.hp) + " HP";
@@ -894,21 +849,15 @@ game_html = """
             eDieEl.textContent = eRoll;
 
             let pDmg = pRoll + state.atkBonus;
-            let critText = "";
-            if (pRoll === 20) {
-              pDmg *= 2;
-              critText = " (КРИТИЧЕСКАЯ УДАЧА 20!)";
-            } else if (pRoll === 1) {
-              pDmg = 3;
-              critText = " (критический промах 1...)";
-            }
+            if (pRoll === 20) pDmg *= 2;
+            if (pRoll === 1) pDmg = 3;
 
             currentEnemy.hp -= pDmg;
             updateCombatLabels();
 
             if (currentEnemy.hp <= 0) {
               document.getElementById("combatLog").textContent =
-                "🎲 Ваня выбросил " + pRoll + critText + " и нанёс " + pDmg + " урона! " + currentEnemy.name + " повержен!";
+                "🎲 Ваня выбросил " + pRoll + " (урон " + pDmg + ") и победил врага: " + currentEnemy.name + "!";
               state[currentEnemy.flag] = true;
               state.atkBonus += 2;
               updateHud();
@@ -916,13 +865,12 @@ game_html = """
                 combatOverlay.classList.add("hidden");
                 activeOverlay = "play";
                 isRolling = false;
-                setLog("Победа над врагом (" + currentEnemy.name + ")! Бонус атаки вырос до +" + state.atkBonus + ".");
-                canvas.focus();
-              }, 1100);
+                setLog("Победа! Проходи в портал справа.");
+                focusCanvas();
+              }, 1000);
               return;
             }
 
-            // Ответный бросок кубика врага
             let eDmg = Math.max(4, Math.floor(eRoll * 0.8) + currentEnemy.atk);
             if (eRoll === 20) eDmg += 8;
             if (eRoll === 1) eDmg = 2;
@@ -937,34 +885,33 @@ game_html = """
                 state.hp = state.maxHp;
                 updateCombatLabels();
                 document.getElementById("combatLog").textContent =
-                  "🎲 Ваня ударил на " + pDmg + ", но враг выбросил " + eRoll + " и нанёс " + eDmg +
-                  " урона! Потеряна 1 жизнь (осталось " + state.lives + " ❤️). Здоровье восстановлено, бросай кубик снова!";
+                  "🎲 Ваня нанёс " + pDmg + ", но враг выбросил " + eRoll + " (-" + eDmg +
+                  " HP). Потеряна жизнь! Осталось " + state.lives + " ❤️. Бросай кубик снова!";
                 btn.disabled = false;
                 isRolling = false;
               } else {
                 document.getElementById("combatLog").textContent =
-                  "💀 Враг выбросил " + eRoll + " и нанёс смертельный удар! Все 3 жизни потеряны — возвращаемся в начало...";
+                  "💀 Враг выбросил " + eRoll + " и нанёс смертельный удар! Все 3 жизни потеряны — возврат в начало.";
                 setTimeout(function() {
                   combatOverlay.classList.add("hidden");
                   isRolling = false;
                   resetGame();
                   activeOverlay = "title";
+                  updateHud();
                   titleOverlay.classList.remove("hidden");
-                }, 1600);
+                }, 1500);
               }
               return;
             }
 
             document.getElementById("combatLog").textContent =
-              "🎲 Ваня выбросил " + pRoll + critText + " ➔ -" + pDmg + " HP врагу. " +
-              currentEnemy.name + " выбросил " + eRoll + " ➔ -" + eDmg + " HP тебе! Бросай снова!";
+              "🎲 Ваня выбросил " + pRoll + " (-" + pDmg + " врагу), враг выбросил " + eRoll + " (-" + eDmg + " тебе).";
             btn.disabled = false;
             isRolling = false;
           }
         }, 65);
       });
 
-      // Загадки Голема
       function openRiddleModal() {
         activeOverlay = "riddle";
         currentRiddleIdx = 0;
@@ -982,7 +929,7 @@ game_html = """
           const b = document.createElement("button");
           b.type = "button";
           b.className = "dnd-btn ans-btn";
-          b.textContent = (idx + 1) + ") " + opt;
+          b.textContent = opt;
           b.addEventListener("click", function() {
             if (idx === item.correct) {
               currentRiddleIdx++;
@@ -994,19 +941,17 @@ game_html = """
                 updateHud();
                 riddleOverlay.classList.add("hidden");
                 activeOverlay = "play";
-                setLog("🗿 Голем: «Оба ответа верны! Мост открыт, а твоя атака усилена (+3)!»");
-                canvas.focus();
+                setLog("Обе загадки разгаданы! Путь дальше открыт (+3 к бонусу атаки).");
+                focusCanvas();
               }
             } else {
-              document.getElementById("riddleQuestion").textContent =
-                "❌ Голем качает каменной головой: «Неверно! Вспомни получше и попробуй ещё раз». " + item.q;
+              document.getElementById("riddleQuestion").textContent = "Неверный ответ, попробуй ещё раз! " + item.q;
             }
           });
           grid.appendChild(b);
         });
       }
 
-      // Управление на карте
       window.addEventListener("keydown", function(e) {
         if (activeOverlay !== "play") return;
         const k = e.key;
@@ -1049,25 +994,24 @@ game_html = """
         const loc = state.loc;
         const px = state.px;
         const py = state.py;
-
         if (loc === "forest") {
-          if (!state.chest1Opened && dist(px, py, 64, 46) <= 24) return "[E / Space] Открыть лесной сундук (+25 HP, +2 Атака)";
-          if (!state.goblinDefeated && dist(px, py, 160, 62) <= 26) return "[E / Space] Вступить в бой с Лесным Гоблином (d20)";
+          if (!state.chest1Opened && dist(px, py, 64, 46) <= 24) return "[E / Space] Открыть сундук (+25 HP, +2 Атака)";
+          if (!state.goblinDefeated && dist(px, py, 160, 62) <= 26) return "[E / Space] Бой с Лесным Гоблином (d20)";
           if (state.goblinDefeated && px >= 198) return "Иди правее в портал ➔ Руины Древних";
         } else if (loc === "ruins") {
-          if (!state.skeletonDefeated && dist(px, py, 145, 62) <= 26) return "[E / Space] Сразиться со Скелетом-Стражем (d20)";
+          if (!state.skeletonDefeated && dist(px, py, 145, 62) <= 26) return "[E / Space] Бой со Скелетом-Стражем (d20)";
           if (state.skeletonDefeated && px >= 198) return "Иди правее в портал ➔ Мост Забвения";
         } else if (loc === "bridge") {
-          if (!state.riddlesSolved && dist(px, py, 120, 56) <= 28) return "[E / Space] Ответить на загадки Рунического Голема";
+          if (!state.riddlesSolved && dist(px, py, 120, 56) <= 28) return "[E / Space] Ответить на загадки Голема";
           if (state.riddlesSolved && px >= 198) return "Иди правее в портал ➔ Лавовые Пещеры";
         } else if (loc === "cavern") {
-          if (!state.chest2Opened && dist(px, py, 76, 44) <= 24) return "[E / Space] Открыть огненный сундук (+40 HP, +3 Атака)";
-          if (!state.demonDefeated && dist(px, py, 162, 62) <= 26) return "[E / Space] Сразиться с Огненным Демоном (d20)";
+          if (!state.chest2Opened && dist(px, py, 76, 44) <= 24) return "[E / Space] Открыть сундук (+40 HP, +3 Атака)";
+          if (!state.demonDefeated && dist(px, py, 162, 62) <= 26) return "[E / Space] Бой с Огненным Демоном (d20)";
           if (state.demonDefeated && px >= 198) return "Иди правее в портал ➔ Тронный Зал Цитадели";
         } else if (loc === "citadel") {
-          if (!state.sorcererDefeated && dist(px, py, 144, 62) <= 28) return "[E / Space] Битва со Злым Колдуном (d20)!";
+          if (!state.sorcererDefeated && dist(px, py, 144, 62) <= 28) return "[E / Space] Битва со Злым Колдуном (d20)";
           if (state.sorcererDefeated && !state.artemRescued && dist(px, py, 184, 42) <= 32) {
-            return "[E / Space] Открыть клетку и спасти Артёма!";
+            return "[E / Space] Спасти Артёма!";
           }
         }
         return "";
@@ -1077,14 +1021,13 @@ game_html = """
         const loc = state.loc;
         const px = state.px;
         const py = state.py;
-
         if (loc === "forest") {
           if (!state.chest1Opened && dist(px, py, 64, 46) <= 24) {
             state.chest1Opened = true;
             state.hp = Math.min(state.maxHp, state.hp + 25);
             state.atkBonus += 2;
             updateHud();
-            setLog("Сундук открыт! Здоровье восстановлено, бонус атаки +2!");
+            setLog("Сундук открыт! +25 HP и +2 к бонусу атаки.");
             return;
           }
           if (!state.goblinDefeated && dist(px, py, 160, 62) <= 26) {
@@ -1107,7 +1050,7 @@ game_html = """
             state.hp = Math.min(state.maxHp, state.hp + 40);
             state.atkBonus += 3;
             updateHud();
-            setLog("Огненный сундук открыт! Здоровье восстановлено, бонус атаки +3!");
+            setLog("Сундук открыт! +40 HP и +3 к бонусу атаки.");
             return;
           }
           if (!state.demonDefeated && dist(px, py, 162, 62) <= 26) {
@@ -1125,19 +1068,19 @@ game_html = """
               {
                 title: "СПАСЕНИЕ АРТЁМА",
                 scene: "reunion",
-                text: "Клетка распахнулась! Артём выбегает навстречу Ване: «Я знал, что ты придёшь за мной!»"
+                text: "Артём освобождён! Ваня и Артём встречаются в Тронном Зале Цитадели."
               },
               {
-                title: "ФИНАЛ: ПОЦЕЛУЙ И ПОДАРОК ❤️",
+                title: "ФИНАЛ",
                 scene: "kiss",
                 showCoupon: true,
-                text: "Ваня и Артём нежно целуют друг друга! В награду за смелость и любовь Ваня получает главный трофей приключения:"
+                text: "Ваня и Артём целуют друг друга! Ваня получает купон на бесконечное количество поцелуев."
               }
             ]);
             return;
           }
         }
-        setLog("Подойди ближе к объекту, врагу или клетке и нажми E / Space.");
+        setLog("Подойди ближе к объекту или врагу и нажми E / Space.");
       }
 
       function checkPortal() {
@@ -1151,12 +1094,12 @@ game_html = """
           }
           if (state.loc === "ruins" && !state.skeletonDefeated) {
             state.px = info.portalX - 6;
-            setLog("Сначала одолей Скелета-Стража!");
+            setLog("Сначала победи Скелета-Стража!");
             return;
           }
           if (state.loc === "bridge" && !state.riddlesSolved) {
             state.px = info.portalX - 6;
-            setLog("Сначала ответь на обе загадки Голема!");
+            setLog("Сначала ответь на загадки Голема!");
             return;
           }
           if (state.loc === "cavern" && !state.demonDefeated) {
@@ -1168,11 +1111,10 @@ game_html = """
           state.px = 18;
           state.py = 60;
           updateHud();
-          setLog("Ты перешёл в локацию: " + LOCATIONS[state.loc].name);
+          setLog("Локация: " + LOCATIONS[state.loc].name);
         }
       }
 
-      // Отрисовка мира (240x135)
       function rect(x, y, w, h, key) {
         ctx.fillStyle = PAL[key] || key;
         ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
@@ -1189,7 +1131,6 @@ game_html = """
         }
       }
 
-      // Ваня на карте (с мечом в руке!)
       function drawHeroOnMap(t) {
         const step = state.isMoving ? (Math.floor(t * 11) % 2) : 0;
         const idle = !state.isMoving && (Math.floor(t * 2.4) % 2 === 0) ? 1 : 0;
@@ -1220,13 +1161,11 @@ game_html = """
             if (rows[dy][dx] !== ".") rect(gx + dx + 1, gy + dy, 1, 1, rows[dy][dx]);
           }
         }
-        // Меч в руке Вани
         rect(gx + 10, gy + 4, 1, 6, "sw");
         rect(gx + 9, gy + 9, 3, 1, "y");
         rect(gx + 10, gy + 10, 1, 2, "t");
       }
 
-      // Артём в Цитадели (чёткий спрайт без перекрывающих лицо прутьев!)
       function drawArtemOnMap(gx, gy, bob) {
         const y = Math.round(gy) + bob;
         rect(gx + 1, Math.round(gy) + 13, 10, 2, "k");
@@ -1259,23 +1198,19 @@ game_html = """
               else if ((x + y * 5) % 23 === 0) rect(x, y, 1, 2, "d");
             }
           }
-          // Тропа
           for (let x = 8; x < W - 12; x++) {
             for (let dy = -8; dy <= 8; dy++) {
               rect(x, 66 + dy, 1, 1, Math.abs(dy) === 8 ? "P" : ((x + dy) % 9 === 0 ? "P" : "p"));
             }
           }
-          // Деревья
           [[16, 8], [52, 6], [96, 8], [140, 6], [182, 8], [24, 98], [76, 100], [128, 98], [176, 100]].forEach(function(tr, idx) {
             const shift = ((phase + idx) % 4 === 0) ? 1 : 0;
             rect(tr[0] + 4, tr[1] + 10, 6, 9, "t");
             rect(tr[0] + 1, tr[1], 12, 11, "d");
             rect(tr[0] + 2 + shift, tr[1] + 1, 10, 8, "G");
           });
-          // Сундук
           rect(58, 42, 11, 8, state.chest1Opened ? "P" : "y");
           rect(59, 44, 9, 5, "t");
-          // Враг
           if (!state.goblinDefeated) {
             drawSprite([
               "..ggggg..",
@@ -1294,7 +1229,6 @@ game_html = """
               rect(x, 66 + dy, 1, 1, (x + dy) % 7 === 0 ? "s" : "S");
             }
           }
-          // Разрушенные колонны и факелы
           [36, 88, 136, 184].forEach(function(cx, i) {
             rect(cx, 16, 10, 22, "S");
             rect(cx + 2, 18, 6, 18, "c");
@@ -1314,14 +1248,12 @@ game_html = """
           }
         } else if (loc === "bridge") {
           rect(0, 0, W, H, "g");
-          // Река
           for (let y = 0; y < H; y++) {
             for (let x = 88; x <= 148; x++) {
               const wv = (y + x + Math.floor(t * 8)) % 8;
               rect(x, y, 1, 1, wv === 0 ? "c" : (wv < 3 ? "W" : "w"));
             }
           }
-          // Тропа и мост
           for (let x = 8; x < 88; x++) rect(x, 58, 1, 16, "p");
           for (let x = 148; x < W - 12; x++) rect(x, 58, 1, 16, "p");
           for (let x = 86; x <= 150; x++) {
@@ -1341,12 +1273,10 @@ game_html = """
           }
         } else if (loc === "cavern") {
           rect(0, 0, W, H, "T");
-          // Реки лавы
           for (let x = 0; x < W; x++) {
             for (let y = 8; y < 26; y++) rect(x, y, 1, 1, (x + y + phase) % 5 === 0 ? "lava2" : "lava");
             for (let y = 104; y < 126; y++) rect(x, y, 1, 1, (x * 2 + y + phase) % 5 === 0 ? "lava2" : "lava");
           }
-          // Каменная тропа
           for (let x = 8; x < W - 12; x++) {
             for (let dy = -9; dy <= 9; dy++) rect(x, 66 + dy, 1, 1, (x + dy) % 6 === 0 ? "k" : "s");
           }
@@ -1369,13 +1299,11 @@ game_html = """
               if ((x + y) % 8 === 0) rect(x, y, 1, 1, "S");
             }
           }
-          // Красная ковровая дорожка
           for (let x = 10; x < 170; x++) {
             for (let dy = -6; dy <= 6; dy++) {
               rect(x, 66 + dy, 1, 1, Math.abs(dy) === 6 ? "y" : "r");
             }
           }
-          // Клетка для Артёма (задняя стенка, Артём внутри, передние прутья открываются)
           rect(176, 32, 26, 24, "k");
           drawArtemOnMap(184, 38, phase % 2);
           for (let x = 176; x <= 202; x++) {
@@ -1389,7 +1317,6 @@ game_html = """
             rect(176, y, 1, 1, "y");
             rect(202, y, 1, 1, "y");
           }
-          // Злой колдун
           if (!state.sorcererDefeated) {
             drawSprite([
               "...mmm...",
@@ -1403,7 +1330,6 @@ game_html = """
           }
         }
 
-        // Портал в следующую локацию
         if (LOCATIONS[loc].next) {
           for (let y = 52; y <= 78; y++) {
             for (let x = W - 18; x < W - 10; x++) {
@@ -1413,20 +1339,12 @@ game_html = """
         }
       }
 
-      // Анимация портретов на экранах
-      const titleVanyaCtx = document.getElementById("titleVanyaCanvas").getContext("2d");
-      const titleArtemCtx = document.getElementById("titleArtemCanvas").getContext("2d");
       const cutCtx = document.getElementById("cutsceneCanvas").getContext("2d");
       const combatHeroCtx = document.getElementById("combatHeroCanvas").getContext("2d");
       const combatEnemyCtx = document.getElementById("combatEnemyCanvas").getContext("2d");
 
       function renderOverlayCanvases(t) {
-        if (activeOverlay === "title") {
-          titleVanyaCtx.clearRect(0, 0, 48, 48);
-          titleArtemCtx.clearRect(0, 0, 48, 48);
-          drawDetailedVanyaPortrait(titleVanyaCtx, 0, 0, t, true);
-          drawDetailedArtemPortrait(titleArtemCtx, 0, 0, t);
-        } else if (activeOverlay === "cutscene" && cutsceneQueue[cutsceneIndex]) {
+        if (activeOverlay === "cutscene" && cutsceneQueue[cutsceneIndex]) {
           cutCtx.clearRect(0, 0, 96, 48);
           const sc = cutsceneQueue[cutsceneIndex].scene;
           if (sc === "vanya_alone") {
@@ -1440,7 +1358,6 @@ game_html = """
             const lean = Math.floor(t * 2) % 2;
             drawDetailedVanyaPortrait(cutCtx, 13 + lean, 0, t, false);
             drawDetailedArtemPortrait(cutCtx, 37 - lean, 0, t);
-            // Сердечки над героями
             cutCtx.fillStyle = PAL.heart;
             const hy = 3 - (Math.floor(t * 4) % 3);
             cutCtx.fillRect(46, hy, 2, 2);
@@ -1456,7 +1373,6 @@ game_html = """
         }
       }
 
-      // Главный игровой цикл
       let last = performance.now();
       function loop(now) {
         const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
